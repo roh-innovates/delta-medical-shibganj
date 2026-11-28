@@ -166,7 +166,7 @@
     var today = todayIso();
     var pill = "";
     if (isoDate === today) {
-      pill = '<span class="no-print inline-block rounded-md bg-brand-100 text-brand-800 text-[10px] font-bold px-1.5 py-0.5 ml-1.5">TODAY</span>';
+      pill = '<span class="no-print inline-block rounded-md bg-teal-50 border border-teal-200/80 text-teal-800 text-[10px] font-bold px-1.5 py-0.5 ml-1.5">TODAY</span>';
     } else if (isoDate < today) {
       pill = '<span class="no-print inline-block rounded-md bg-slate-100 text-slate-500 text-[10px] font-semibold px-1.5 py-0.5 ml-1.5">Past</span>';
     }
@@ -250,11 +250,11 @@
     var el = $("toast");
     if (!el) return;
     el.textContent = msg;
-    var colorCls = "bg-brand-950 text-white border-white/10";
+    var colorCls = "bg-slate-900 text-white border-slate-700";
     if (variantOrError === true || variantOrError === "error") {
       colorCls = "bg-rose-700 text-white border-rose-500";
     } else if (variantOrError === "success" || variantOrError === "incoming") {
-      colorCls = "bg-emerald-700 text-white border-emerald-400";
+      colorCls = "bg-teal-800 text-white border-teal-600";
     }
     el.className =
       "fixed bottom-4 left-3 right-3 sm:left-auto sm:right-5 z-50 sm:max-w-sm rounded-2xl px-4 py-3 text-sm font-semibold shadow-xl border " +
@@ -327,7 +327,7 @@
     if (!btn) return;
     if (soundAlertEnabled) {
       btn.className =
-        "inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs px-2.5 py-2 sm:py-2.5 transition whitespace-nowrap cursor-pointer";
+        "inline-flex items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold text-xs px-2.5 py-2 sm:py-2.5 transition whitespace-nowrap cursor-pointer";
       if (icon) icon.textContent = "🔔";
       if (label) label.textContent = "Alert On";
     } else {
@@ -703,10 +703,10 @@
         }).join("");
 
         return (
-          '<tr class="hover:bg-slate-50/80 transition align-top">' +
+          '<tr class="hover:bg-slate-50/70 transition align-top">' +
             // 0. Serial No (SL-XX Badge)
             '<td class="py-3.5 px-3 text-center whitespace-nowrap">' +
-              '<span class="inline-flex items-center justify-center rounded-lg bg-brand-50 border border-brand-200 px-2 py-1 text-xs font-extrabold text-brand-800 whitespace-nowrap">' +
+              '<span class="inline-flex items-center justify-center rounded-lg bg-teal-50 border border-teal-200 px-2.5 py-1 text-xs font-bold text-teal-900 tabular-nums whitespace-nowrap">' +
                 escapeHtml(serialCode) +
               "</span>" +
             "</td>" +
@@ -715,7 +715,7 @@
             '<td class="py-3.5 px-4">' +
               '<p class="font-bold text-slate-900 leading-snug">' + escapeHtml(row.patient_name || "—") + "</p>" +
               '<div class="mt-1 flex items-center gap-2 text-xs">' +
-                '<a href="tel:' + escapeHtml(normalizePhone(row.patient_phone)) + '" class="inline-flex items-center gap-1 font-semibold text-brand-700 hover:underline whitespace-nowrap">' +
+                '<a href="tel:' + escapeHtml(normalizePhone(row.patient_phone)) + '" class="inline-flex items-center gap-1 font-semibold text-teal-700 hover:text-teal-800 hover:underline tabular-nums whitespace-nowrap">' +
                   '<svg class="no-print w-3.5 h-3.5"><use href="#i-phone"/></svg>' +
                   "<span>" + escapeHtml(row.patient_phone || "—") + "</span>" +
                 "</a>" +
@@ -724,10 +724,10 @@
 
             // 2. Doctor & Department
             '<td class="py-3.5 px-4">' +
-              '<p class="font-semibold text-slate-800 leading-snug">' + escapeHtml(row.doctor_name || "Duty Doctor") + "</p>" +
+              '<p class="font-semibold text-slate-900 leading-snug">' + escapeHtml(row.doctor_name || "Duty Doctor") + "</p>" +
               (bnSub ? '<p class="text-xs text-slate-500">' + escapeHtml(bnSub) + "</p>" : "") +
               (row.department
-                ? '<span class="mt-1 inline-block rounded-full bg-brand-50 text-brand-700 border border-brand-100 px-2.5 py-0.5 text-[11px] font-semibold">' +
+                ? '<span class="mt-1 inline-block rounded-full bg-teal-50 text-teal-800 border border-teal-100 px-2.5 py-0.5 text-[11px] font-semibold">' +
                     escapeHtml(row.department) +
                   "</span>"
                 : "") +
@@ -735,11 +735,11 @@
 
             // 3. Appointment Date & Booked Time
             '<td class="py-3.5 px-4 whitespace-nowrap">' +
-              '<div class="font-bold text-slate-900">' +
+              '<div class="font-bold text-slate-900 tabular-nums">' +
                 escapeHtml(dateInfo.label) + dateInfo.pill +
               "</div>" +
               (dateInfo.sub ? '<p class="text-xs text-slate-500 mt-0.5">' + escapeHtml(dateInfo.sub) + "</p>" : "") +
-              (createdStr ? '<p class="no-print text-[11px] text-slate-400 mt-0.5">Booked: ' + escapeHtml(createdStr) + "</p>" : "") +
+              (createdStr ? '<p class="no-print text-[11px] text-slate-400 tabular-nums mt-0.5">Booked: ' + escapeHtml(createdStr) + "</p>" : "") +
             "</td>" +
 
             // 4. Reception Notes
@@ -754,7 +754,7 @@
               '<span class="print-only font-semibold">' + escapeHtml(currentStatus) + "</span>" +
               '<select data-inline-status="' + escapeHtml(row.id) + '" ' +
                       'aria-label="Update status for ' + escapeHtml(row.patient_name) + '" ' +
-                      'class="no-print status-select-' + currentStatus + ' w-full rounded-xl border px-2.5 py-1.5 text-base sm:text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer transition">' +
+                      'class="no-print status-select-' + currentStatus + ' w-full rounded-xl border px-2.5 py-1.5 text-base sm:text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-teal-600/30 cursor-pointer transition">' +
                 statusOptions +
               "</select>" +
             "</td>" +
@@ -764,17 +764,17 @@
               '<div class="inline-flex items-center gap-1.5">' +
                 (waLink
                   ? '<a href="' + escapeHtml(waLink) + '" target="_blank" rel="noopener" title="Send Slip on WhatsApp" ' +
-                      'class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-2.5 py-1.5 shadow-sm transition whitespace-nowrap">' +
+                      'class="inline-flex items-center gap-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-600 hover:text-white text-xs font-semibold px-2.5 py-1.5 transition whitespace-nowrap">' +
                       '<svg class="w-3.5 h-3.5"><use href="#i-wa"/></svg>' +
                       '<span>Send Slip</span>' +
                     "</a>"
                   : "") +
                 '<button type="button" data-edit-id="' + escapeHtml(row.id) + '" title="Edit serial" ' +
-                        'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-brand-50 hover:border-brand-200 text-slate-600 hover:text-brand-700 transition">' +
+                        'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-teal-50 hover:border-teal-200 text-slate-600 hover:text-teal-700 transition cursor-pointer">' +
                   '<svg class="w-4 h-4"><use href="#i-edit"/></svg>' +
                 "</button>" +
                 '<button type="button" data-delete-id="' + escapeHtml(row.id) + '" title="Delete serial" ' +
-                        'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-600 hover:text-rose-600 transition">' +
+                        'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-600 hover:text-rose-600 transition cursor-pointer">' +
                   '<svg class="w-4 h-4"><use href="#i-trash"/></svg>' +
                 "</button>" +
               "</div>" +
@@ -803,14 +803,14 @@
         if (currentStatus === "Pending") {
           quickActionHtml =
             '<button type="button" data-quick-status-id="' + escapeHtml(row.id) + '" data-quick-status="Confirmed" ' +
-                    'class="inline-flex items-center justify-center gap-1 rounded-xl bg-brand-600 hover:bg-brand-700 active:translate-y-px text-white font-bold text-xs px-3 py-2 shadow-sm transition whitespace-nowrap shrink-0 cursor-pointer">' +
+                    'class="inline-flex items-center justify-center gap-1 rounded-xl bg-teal-700 hover:bg-teal-800 active:translate-y-px text-white font-semibold text-xs px-3 py-2 shadow-sm transition whitespace-nowrap shrink-0 cursor-pointer">' +
               '<svg class="w-3.5 h-3.5"><use href="#i-check"/></svg>' +
               "<span>Confirm</span>" +
             "</button>";
         } else if (currentStatus === "Confirmed") {
           quickActionHtml =
             '<button type="button" data-quick-status-id="' + escapeHtml(row.id) + '" data-quick-status="Completed" ' +
-                    'class="inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:translate-y-px text-white font-bold text-xs px-3 py-2 shadow-sm transition whitespace-nowrap shrink-0 cursor-pointer">' +
+                    'class="inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:translate-y-px text-white font-semibold text-xs px-3 py-2 shadow-sm transition whitespace-nowrap shrink-0 cursor-pointer">' +
               '<svg class="w-3.5 h-3.5"><use href="#i-check"/></svg>' +
               "<span>Complete</span>" +
             "</button>";
@@ -820,25 +820,25 @@
         var actionGridCls = hasPhone && waLink ? "grid-cols-2" : "grid-cols-1";
 
         return (
-          '<article class="w-full max-w-full min-w-0 overflow-hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 space-y-3">' +
+          '<article class="w-full max-w-full min-w-0 overflow-hidden bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)] p-3.5 space-y-3">' +
             // Top Row: SL-XX Badge + Patient Name + Edit/Delete
             '<div class="flex items-start justify-between gap-2 min-w-0">' +
               '<div class="flex items-start gap-2.5 min-w-0 flex-1">' +
-                '<span class="inline-flex items-center justify-center rounded-xl bg-brand-600 text-white px-2.5 py-1 text-xs font-extrabold tracking-wide whitespace-nowrap shrink-0 mt-0.5">' +
+                '<span class="inline-flex items-center justify-center rounded-xl bg-teal-50 border border-teal-200 text-teal-900 px-2.5 py-1 text-xs font-bold tracking-wide tabular-nums whitespace-nowrap shrink-0 mt-0.5">' +
                   escapeHtml(serialCode) +
                 "</span>" +
                 '<div class="min-w-0 flex-1">' +
-                  '<p class="font-extrabold text-slate-900 text-[15px] leading-snug break-words">' +
+                  '<p class="font-bold text-slate-900 text-[15px] leading-snug break-words">' +
                     escapeHtml(row.patient_name || "—") +
                   "</p>" +
-                  '<p class="text-xs font-semibold text-brand-700 mt-0.5 truncate">' +
+                  '<p class="text-xs font-semibold text-teal-700 tabular-nums mt-0.5 truncate">' +
                     escapeHtml(row.patient_phone || "—") +
                   "</p>" +
                 "</div>" +
               "</div>" +
               '<div class="inline-flex items-center gap-1 shrink-0">' +
                 '<button type="button" data-edit-id="' + escapeHtml(row.id) + '" title="Edit serial" aria-label="Edit serial for ' + escapeHtml(row.patient_name) + '" ' +
-                        'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-brand-50 hover:border-brand-200 text-slate-600 hover:text-brand-700 transition cursor-pointer">' +
+                        'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-teal-50 hover:border-teal-200 text-slate-600 hover:text-teal-700 transition cursor-pointer">' +
                   '<svg class="w-4 h-4"><use href="#i-edit"/></svg>' +
                 "</button>" +
                 '<button type="button" data-delete-id="' + escapeHtml(row.id) + '" title="Delete serial" aria-label="Delete serial for ' + escapeHtml(row.patient_name) + '" ' +
@@ -852,24 +852,24 @@
             '<div class="rounded-xl bg-slate-50/90 border border-slate-100 px-3 py-2.5 space-y-1.5 min-w-0">' +
               '<div class="flex flex-wrap items-center justify-between gap-1.5 min-w-0">' +
                 '<div class="min-w-0 flex-1">' +
-                  '<p class="font-bold text-slate-800 text-xs leading-snug break-words">' +
+                  '<p class="font-semibold text-slate-900 text-xs leading-snug break-words">' +
                     escapeHtml(row.doctor_name || "Duty Doctor") +
                   "</p>" +
                   (bnSub ? '<p class="text-[11px] text-slate-500 break-words">' + escapeHtml(bnSub) + "</p>" : "") +
                 "</div>" +
                 (row.department
-                  ? '<span class="inline-block rounded-full bg-brand-50 text-brand-700 border border-brand-100 px-2 py-0.5 text-[11px] font-semibold max-w-full truncate">' +
+                  ? '<span class="inline-block rounded-full bg-teal-50 text-teal-800 border border-teal-100 px-2 py-0.5 text-[11px] font-semibold max-w-full truncate">' +
                       escapeHtml(row.department) +
                     "</span>"
                   : "") +
               "</div>" +
 
               '<div class="pt-1.5 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">' +
-                '<span class="font-bold text-slate-800">' +
+                '<span class="font-bold text-slate-800 tabular-nums">' +
                   escapeHtml(dateInfo.label) + dateInfo.pill +
                 "</span>" +
                 (createdStr
-                  ? '<span class="text-[11px] text-slate-400">Booked: ' + escapeHtml(createdStr) + "</span>"
+                  ? '<span class="text-[11px] text-slate-400 tabular-nums">Booked: ' + escapeHtml(createdStr) + "</span>"
                   : "") +
               "</div>" +
 
@@ -884,7 +884,7 @@
             '<div class="flex items-center gap-2 min-w-0">' +
               '<select data-inline-status="' + escapeHtml(row.id) + '" ' +
                       'aria-label="Update status for ' + escapeHtml(row.patient_name) + '" ' +
-                      'class="status-select-' + currentStatus + ' flex-1 min-w-0 rounded-xl border px-3 py-2 text-base font-bold focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer transition">' +
+                      'class="status-select-' + currentStatus + ' flex-1 min-w-0 rounded-xl border px-3 py-2 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-teal-600/30 cursor-pointer transition">' +
                 statusOptions +
               "</select>" +
               quickActionHtml +
@@ -895,14 +895,14 @@
               ? '<div class="grid ' + actionGridCls + ' gap-2 pt-1 border-t border-slate-100">' +
                   (hasPhone
                     ? '<a href="tel:' + escapeHtml(phoneNorm) + '" ' +
-                        'class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-800 font-bold text-xs py-2.5 px-3 transition whitespace-nowrap">' +
+                        'class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold text-xs py-2.5 px-3 transition whitespace-nowrap">' +
                         '<svg class="w-4 h-4 shrink-0"><use href="#i-phone"/></svg>' +
                         "<span>Call Patient</span>" +
                       "</a>"
                     : "") +
                   (waLink
                     ? '<a href="' + escapeHtml(waLink) + '" target="_blank" rel="noopener" ' +
-                        'class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 px-3 shadow-sm transition whitespace-nowrap">' +
+                        'class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-600 hover:text-white font-semibold text-xs py-2.5 px-3 transition whitespace-nowrap">' +
                         '<svg class="w-4 h-4 shrink-0"><use href="#i-wa"/></svg>' +
                         "<span>Send Slip</span>" +
                       "</a>"
@@ -1022,11 +1022,11 @@
         if (dataWindow.query) bits.push('"' + dataWindow.query + '"');
         badge.textContent = "📦 Archive: " + bits.join(" · ");
         badge.className =
-          "inline-flex items-center gap-1 rounded-full bg-amber-100 border border-amber-300 text-amber-950 px-2.5 py-0.5 text-[11px] font-bold max-w-full truncate";
+          "inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums max-w-full truncate";
       } else {
         badge.textContent = "📅 Last " + RECENT_WINDOW_DAYS + " Days + Upcoming";
         badge.className =
-          "inline-flex items-center gap-1 rounded-full bg-brand-50 border border-brand-200/80 text-brand-800 px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap";
+          "inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums whitespace-nowrap";
       }
     }
 
@@ -1493,9 +1493,9 @@
     if (repPanel) repPanel.classList.toggle("hidden", !isRep);
 
     var baseTabCls =
-      "w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl px-3.5 sm:px-4 py-2.5 text-sm font-bold transition cursor-pointer ";
-    var activeTabCls = "bg-brand-600 text-white shadow-sm";
-    var idleTabCls = "text-slate-600 hover:bg-slate-100";
+      "w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg px-3.5 sm:px-4 py-2 text-sm transition cursor-pointer ";
+    var activeTabCls = "bg-white text-teal-800 shadow-sm font-semibold";
+    var idleTabCls = "text-slate-600 hover:text-slate-900 font-medium";
 
     if (apptBtn) {
       apptBtn.setAttribute("aria-selected", isAppt ? "true" : "false");
@@ -1511,13 +1511,13 @@
     }
     if (apptBadge) {
       apptBadge.className =
-        "rounded-full px-2 py-0.5 text-xs font-extrabold shrink-0 " +
-        (isAppt ? "bg-white/20 text-white" : "bg-slate-200/80 text-slate-700");
+        "rounded-full px-2 py-0.5 text-xs font-bold tabular-nums shrink-0 " +
+        (isAppt ? "bg-teal-50 text-teal-800" : "bg-slate-300/60 text-slate-700");
     }
     if (docBadge) {
       docBadge.className =
-        "rounded-full px-2 py-0.5 text-xs font-extrabold shrink-0 " +
-        (isDoc ? "bg-white/20 text-white" : "bg-slate-200/80 text-slate-700");
+        "rounded-full px-2 py-0.5 text-xs font-bold tabular-nums shrink-0 " +
+        (isDoc ? "bg-teal-50 text-teal-800" : "bg-slate-300/60 text-slate-700");
     }
   }
 
@@ -1599,35 +1599,35 @@
       var isLast = fullIdx === -1 || fullIdx >= doctorsList.length - 1 || isReorderingDoctors;
 
       var isActive = doc.is_active !== false;
-      var switchTrack = isActive ? "bg-emerald-500" : "bg-slate-300";
+      var switchTrack = isActive ? "bg-teal-700" : "bg-slate-300";
       var switchKnob = isActive ? "translate-x-5" : "translate-x-0.5";
       var statusBadge = isActive
-        ? '<span class="text-xs font-bold text-emerald-700">Active</span>'
-        : '<span class="text-xs font-bold text-slate-500">Off-Duty</span>';
+        ? '<span class="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 px-2 py-0.5 text-[11px] font-semibold">Active</span>'
+        : '<span class="inline-flex items-center rounded-full bg-slate-100 text-slate-500 border border-slate-200/80 px-2 py-0.5 text-[11px] font-semibold">Off-Duty</span>';
       var photoInfo = resolveDoctorDisplayPhoto(doc);
       var thumbHtml = photoInfo.url
         ? '<img src="' + escapeHtml(photoInfo.url) + '" loading="lazy" decoding="async" alt="" ' +
-            'class="w-10 h-10 rounded-xl object-cover ring-1 ' +
-            (photoInfo.isUploaded ? "ring-emerald-300" : "ring-slate-200") + ' shrink-0 bg-brand-50" />'
-        : '<div class="w-10 h-10 rounded-xl bg-brand-50 border border-brand-100 text-brand-600 grid place-items-center text-base shrink-0" aria-hidden="true">🩺</div>';
+            'class="w-10 h-10 rounded-xl object-cover ring-2 ' +
+            (photoInfo.isUploaded ? "ring-teal-200" : "ring-slate-200") + ' shrink-0 bg-teal-50" />'
+        : '<div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-100 text-teal-700 grid place-items-center text-base shrink-0" aria-hidden="true">🩺</div>';
 
       return (
-        '<tr class="hover:bg-slate-50/80 transition align-top">' +
+        '<tr class="hover:bg-slate-50/70 transition align-top">' +
           // ক্রম (Order) with position number + Up / Down controls
           '<td class="py-3.5 px-3 whitespace-nowrap">' +
             '<div class="inline-flex items-center justify-center gap-1.5 w-full">' +
-              '<span class="inline-flex items-center justify-center min-w-[1.75rem] h-7 rounded-lg bg-brand-50 text-brand-800 font-extrabold text-xs px-1.5 border border-brand-100">' +
+              '<span class="inline-flex items-center justify-center min-w-[1.75rem] h-7 rounded-lg bg-teal-50 text-teal-900 font-bold text-xs tabular-nums px-1.5 border border-teal-200/80">' +
                 escapeHtml(positionLabel) +
               "</span>" +
               '<div class="inline-flex items-center gap-0.5">' +
                 '<button type="button" data-move-doctor="' + escapeHtml(doc.id) + '" data-move-dir="up"' +
                         (isFirst ? " disabled" : "") +
                         ' title="Move up" aria-label="Move ' + escapeHtml(doc.name_en || doc.name_bn) + ' up"' +
-                        ' class="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-brand-50 hover:border-brand-300 hover:text-brand-700 text-slate-600 text-xs font-bold transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:border-slate-200 disabled:hover:text-slate-600">↑</button>' +
+                        ' class="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-teal-50 hover:border-teal-200 hover:text-teal-700 text-slate-600 text-xs font-bold transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:border-slate-200 disabled:hover:text-slate-600">↑</button>' +
                 '<button type="button" data-move-doctor="' + escapeHtml(doc.id) + '" data-move-dir="down"' +
                         (isLast ? " disabled" : "") +
                         ' title="Move down" aria-label="Move ' + escapeHtml(doc.name_en || doc.name_bn) + ' down"' +
-                        ' class="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-brand-50 hover:border-brand-300 hover:text-brand-700 text-slate-600 text-xs font-bold transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:border-slate-200 disabled:hover:text-slate-600">↓</button>' +
+                        ' class="inline-flex items-center justify-center w-7 h-7 rounded-lg border border-slate-200 bg-white hover:bg-teal-50 hover:border-teal-200 hover:text-teal-700 text-slate-600 text-xs font-bold transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:border-slate-200 disabled:hover:text-slate-600">↓</button>' +
               "</div>" +
             "</div>" +
           "</td>" +
@@ -1639,7 +1639,7 @@
               '<div class="min-w-0">' +
                 '<p class="font-bold text-slate-900 leading-snug">' + escapeHtml(doc.name_bn || doc.name_en || "—") + "</p>" +
                 (doc.name_en && doc.name_en !== doc.name_bn
-                  ? '<p class="text-xs font-semibold text-brand-700 mt-0.5">' + escapeHtml(doc.name_en) + "</p>"
+                  ? '<p class="text-xs font-semibold text-teal-700 mt-0.5">' + escapeHtml(doc.name_en) + "</p>"
                   : "") +
                 (doc.qualifications
                   ? '<p class="text-xs text-slate-500 mt-1 leading-relaxed max-w-xs">' + escapeHtml(doc.qualifications) + "</p>"
@@ -1651,7 +1651,7 @@
           // Specialty (BN & EN)
           '<td class="py-3.5 px-4">' +
             (doc.specialty_bn
-              ? '<span class="inline-block rounded-full bg-brand-50 text-brand-800 border border-brand-100 px-2.5 py-0.5 text-xs font-bold">' +
+              ? '<span class="inline-block rounded-full bg-teal-50 text-teal-800 border border-teal-100 px-2.5 py-0.5 text-xs font-semibold">' +
                   escapeHtml(doc.specialty_bn) +
                 "</span>"
               : "") +
@@ -1662,7 +1662,7 @@
 
           // Visiting Days & Hours
           '<td class="py-3.5 px-4">' +
-            '<span class="inline-block rounded-md bg-slate-100 text-slate-800 px-2 py-0.5 text-xs font-bold">' +
+            '<span class="inline-block rounded-md bg-slate-100 text-slate-700 px-2 py-0.5 text-xs font-semibold">' +
               escapeHtml(doc.visiting_days || "—") +
             "</span>" +
             (doc.visiting_hours
@@ -1673,7 +1673,7 @@
           // Room No
           '<td class="py-3.5 px-4 whitespace-nowrap">' +
             (doc.room_no
-              ? '<span class="inline-block rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-700">' +
+              ? '<span class="inline-block rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700">' +
                   escapeHtml(doc.room_no) +
                 "</span>"
               : '<span class="text-xs text-slate-300 italic">—</span>') +
@@ -1685,7 +1685,7 @@
               '<button type="button" role="switch" aria-checked="' + (isActive ? "true" : "false") + '" ' +
                       'data-toggle-doctor="' + escapeHtml(doc.id) + '" ' +
                       'title="Toggle Active / Off-Duty status" ' +
-                      'class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-1 ' + switchTrack + '">' +
+                      'class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-600 focus:ring-offset-1 ' + switchTrack + '">' +
                 '<span class="sr-only">Toggle duty status for ' + escapeHtml(doc.name_en || doc.name_bn) + "</span>" +
                 '<span class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ' + switchKnob + '"></span>' +
               "</button>" +
@@ -1697,11 +1697,11 @@
           '<td class="py-3.5 px-4 text-right whitespace-nowrap">' +
             '<div class="inline-flex items-center gap-1.5">' +
               '<button type="button" data-edit-doctor="' + escapeHtml(doc.id) + '" title="Edit doctor" ' +
-                      'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-brand-50 hover:border-brand-200 text-slate-600 hover:text-brand-700 transition">' +
+                      'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-teal-50 hover:border-teal-200 text-slate-600 hover:text-teal-700 transition cursor-pointer">' +
                 '<svg class="w-4 h-4"><use href="#i-edit"/></svg>' +
               "</button>" +
               '<button type="button" data-delete-doctor="' + escapeHtml(doc.id) + '" title="Delete doctor" ' +
-                      'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-600 hover:text-rose-600 transition">' +
+                      'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-600 hover:text-rose-600 transition cursor-pointer">' +
                 '<svg class="w-4 h-4"><use href="#i-trash"/></svg>' +
               "</button>" +
             "</div>" +
@@ -1838,11 +1838,11 @@
       if (runningCount > 0) {
         activeCountEl.textContent = runningCount + " Live";
         activeCountEl.className =
-          "inline-flex items-center rounded-full bg-emerald-100/90 border border-emerald-200 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap";
+          "inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums whitespace-nowrap";
       } else {
         activeCountEl.textContent = "Standby";
         activeCountEl.className =
-          "inline-flex items-center rounded-full bg-slate-100 text-slate-500 px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap";
+          "inline-flex items-center rounded-full bg-slate-100 text-slate-500 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums whitespace-nowrap";
       }
     }
 
@@ -1860,7 +1860,7 @@
       var slLabel = isLive ? formatSerialCode(currentNum) : "শুরু হয়নি";
 
       var badgeHtml = isLive
-        ? '<span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800 px-2 py-0.5 text-[11px] font-extrabold whitespace-nowrap shrink-0">' +
+        ? '<span class="inline-flex items-center gap-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-900 px-2.5 py-0.5 text-xs font-bold tabular-nums whitespace-nowrap shrink-0">' +
             '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>' +
             "<span>" + escapeHtml(slLabel) + "</span>" +
           "</span>"
@@ -1878,39 +1878,41 @@
       if (qCtx.nextRow) {
         var nextSl = formatSerialCode(qCtx.nextRow.serial_no);
         patientStripHtml =
-          '<div class="pt-1.5 border-t border-slate-200/70 flex items-center justify-between gap-2 text-[11px] min-w-0">' +
-            '<span class="truncate min-w-0 flex-1 text-slate-600" title="Next: ' + escapeHtml((nextSl ? nextSl + " · " : "") + (qCtx.nextRow.patient_name || "")) + '">' +
-              '<strong class="text-emerald-700">Next' + (nextSl ? ": " + escapeHtml(nextSl) : "") + "</strong> · " +
+          '<div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] min-w-0">' +
+            '<span class="truncate min-w-0 flex-1 text-slate-600 tabular-nums" title="Next: ' + escapeHtml((nextSl ? nextSl + " · " : "") + (qCtx.nextRow.patient_name || "")) + '">' +
+              '<strong class="text-teal-800">Next' + (nextSl ? ": " + escapeHtml(nextSl) : "") + "</strong> · " +
               escapeHtml(qCtx.nextRow.patient_name || "—") +
             "</span>" +
-            '<span class="text-[10px] font-semibold text-slate-400 whitespace-nowrap shrink-0">' +
+            '<span class="text-[10px] font-semibold text-slate-400 tabular-nums whitespace-nowrap shrink-0">' +
               qCtx.remainingCount + " left" +
             "</span>" +
           "</div>";
       } else if (qCtx.todayTotal > 0) {
         if (qCtx.currentRow) {
           patientStripHtml =
-            '<div class="pt-1.5 border-t border-slate-200/70 flex items-center justify-between gap-2 text-[11px] min-w-0">' +
-              '<span class="truncate min-w-0 flex-1 text-slate-600">' +
-                '<strong class="text-brand-700">Now: ' + escapeHtml(formatSerialCode(qCtx.currentRow.serial_no)) + "</strong> · " +
+            '<div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] min-w-0">' +
+              '<span class="truncate min-w-0 flex-1 text-slate-600 tabular-nums">' +
+                '<strong class="text-teal-800">Now: ' + escapeHtml(formatSerialCode(qCtx.currentRow.serial_no)) + "</strong> · " +
                 escapeHtml(qCtx.currentRow.patient_name || "—") +
               "</span>" +
               '<span class="text-[10px] font-semibold text-emerald-600 whitespace-nowrap shrink-0">Last</span>' +
             "</div>";
         } else {
           patientStripHtml =
-            '<div class="pt-1.5 border-t border-slate-200/70 flex items-center justify-between gap-2 text-[11px] text-slate-500 min-w-0">' +
-              '<span class="truncate">✓ All ' + qCtx.todayTotal + " booked serial(s) served</span>" +
+            '<div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] text-slate-500 min-w-0">' +
+              '<span class="truncate tabular-nums">✓ All ' + qCtx.todayTotal + " booked serial(s) served</span>" +
             "</div>";
         }
       }
 
       return (
         '<div class="min-w-0 rounded-xl border ' +
-          (isLive ? "bg-emerald-50/40 border-emerald-200" : "bg-white border-slate-200/90 hover:border-slate-300") +
-          ' px-3 py-2.5 flex flex-col gap-2 transition">' +
+          (isLive
+            ? "bg-white border-slate-200/90 border-l-4 border-l-emerald-500 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)]"
+            : "bg-slate-50/50 border-slate-200/80 hover:bg-white") +
+          ' px-3.5 py-3 flex flex-col gap-2 transition">' +
           '<div class="flex items-center justify-between gap-2 min-w-0">' +
-            '<p class="font-bold text-slate-900 text-base leading-snug truncate min-w-0 flex-1" title="' + escapeHtml(doc.name_bn || doc.name_en || "") + '">' +
+            '<p class="font-bold text-slate-900 text-sm sm:text-[15px] leading-snug truncate min-w-0 flex-1" title="' + escapeHtml(doc.name_bn || doc.name_en || "") + '">' +
               escapeHtml(doc.name_bn || doc.name_en || "—") +
             "</p>" +
             badgeHtml +
@@ -1923,13 +1925,13 @@
             '<div class="inline-flex items-center gap-1 shrink-0">' +
               '<button type="button" data-queue-doctor="' + escapeHtml(doc.id) + '" data-queue-action="prev"' +
                       ((currentNum <= 0 || isBusy) ? " disabled" : "") +
-                      ' class="h-7 px-2 rounded-md border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 font-bold text-[11px] leading-none transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">-1</button>' +
+                      ' class="h-7 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-[11px] tabular-nums leading-none transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">-1</button>' +
               '<button type="button" data-queue-doctor="' + escapeHtml(doc.id) + '" data-queue-action="next"' +
                       (isBusy ? " disabled" : "") +
-                      ' class="h-7 px-2.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] leading-none shadow-sm transition cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed">+1 Next</button>' +
+                      ' class="h-7 px-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold text-[11px] tabular-nums leading-none shadow-sm transition cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed">+1 Next</button>' +
               '<button type="button" data-queue-doctor="' + escapeHtml(doc.id) + '" data-queue-action="reset"' +
                       ((currentNum <= 0 || isBusy) ? " disabled" : "") +
-                      ' class="h-7 px-2 rounded-md border border-slate-200 bg-white hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 text-slate-500 font-semibold text-[11px] leading-none transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">Reset</button>' +
+                      ' class="h-7 px-2 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 font-medium text-[11px] leading-none transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed">Reset</button>' +
             "</div>" +
           "</div>" +
 
@@ -2974,9 +2976,9 @@
 
   function updateReportPresetButtons() {
     var activeCls =
-      "rounded-lg border border-brand-600 bg-brand-600 text-white px-2.5 py-1.5 text-xs font-bold shadow-sm transition cursor-pointer";
+      "rounded-lg border border-teal-700 bg-teal-700 text-white px-2.5 py-1.5 text-xs font-semibold shadow-sm transition cursor-pointer";
     var idleCls =
-      "rounded-lg border border-slate-200 bg-slate-50 hover:bg-brand-50 hover:border-brand-300 text-slate-700 px-2.5 py-1.5 text-xs font-bold transition cursor-pointer";
+      "rounded-lg border border-slate-200 bg-slate-50 hover:bg-teal-50 hover:border-teal-200 hover:text-teal-800 text-slate-700 px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer";
 
     document.querySelectorAll("[data-report-preset]").forEach(function (btn) {
       var key = btn.getAttribute("data-report-preset");
@@ -3385,17 +3387,17 @@
         label: "Completed (চেম্বার সম্পন্ন)",
         sub: "Visited & marked Completed",
         count: metrics.completed,
-        barCls: "bg-emerald-500",
-        dotCls: "bg-emerald-500",
+        barCls: "bg-emerald-600",
+        dotCls: "bg-emerald-600",
         textCls: "text-emerald-700"
       },
       {
         label: "Active / Upcoming (চলমান)",
         sub: metrics.confirmed + " confirmed · " + metrics.pending + " pending (today & future)",
         count: metrics.active,
-        barCls: "bg-brand-500",
-        dotCls: "bg-brand-500",
-        textCls: "text-brand-700"
+        barCls: "bg-teal-700",
+        dotCls: "bg-teal-700",
+        textCls: "text-teal-700"
       },
       {
         label: "Cancelled (বাতিল)",
@@ -3448,9 +3450,9 @@
                   '<p class="text-[11px] text-slate-500 leading-tight mt-0.5 truncate">' + escapeHtml(item.sub) + "</p>" +
                 "</div>" +
               "</div>" +
-              '<div class="text-right shrink-0 whitespace-nowrap">' +
-                '<span class="font-extrabold ' + item.textCls + '">' + item.count + "</span>" +
-                '<span class="text-slate-400 text-xs font-semibold ml-1">(' + pct + "%)</span>" +
+              '<div class="text-right shrink-0 whitespace-nowrap tabular-nums">' +
+                '<span class="font-bold ' + item.textCls + '">' + item.count + "</span>" +
+                '<span class="text-slate-400 text-xs font-medium ml-1">(' + pct + "%)</span>" +
               "</div>" +
             "</div>"
           );
@@ -3474,15 +3476,15 @@
       weekdayEl.innerHTML = metrics.weekdays
         .map(function (w) {
           var barPct = metrics.maxWeekdayCount ? Math.round((w.count / metrics.maxWeekdayCount) * 100) : 0;
-          var barFill = w.isPeak ? "bg-emerald-500" : w.count > 0 ? "bg-brand-500" : "bg-slate-200";
-          var labelCls = w.isPeak ? "font-extrabold text-emerald-800" : "font-semibold text-slate-700";
+          var barFill = w.isPeak ? "bg-emerald-600" : w.count > 0 ? "bg-teal-700" : "bg-slate-200";
+          var labelCls = w.isPeak ? "font-bold text-slate-900" : "font-medium text-slate-600";
           return (
             '<div class="grid grid-cols-[88px_1fr_76px] sm:grid-cols-[106px_1fr_92px] items-center gap-2 text-xs">' +
               '<span class="' + labelCls + ' truncate">' + escapeHtml(w.shortLabel) + "</span>" +
-              '<div class="h-3 rounded-full bg-slate-100 overflow-hidden">' +
+              '<div class="h-2.5 rounded-full bg-slate-100 overflow-hidden">' +
                 '<div class="h-full rounded-full ' + barFill + ' transition-all duration-300" style="width:' + barPct + '%"></div>' +
               "</div>" +
-              '<span class="text-right font-bold ' + (w.isPeak ? "text-emerald-700" : "text-slate-700") + ' whitespace-nowrap">' +
+              '<span class="text-right font-bold tabular-nums ' + (w.isPeak ? "text-emerald-700" : "text-slate-800") + ' whitespace-nowrap">' +
                 w.count +
                 ' <span class="text-[11px] font-medium text-slate-400">(' + w.pct + "%)</span>" +
               "</span>" +
@@ -3501,8 +3503,8 @@
     }
     if ($("repTrendSub")) {
       $("repTrendSub").textContent = isMonthly
-        ? "Month-by-month volume across " + metrics.spanDays + "-day range (Emerald: Completed · Blue: Active · Red/Amber: Cancel/No-Show)"
-        : "Day-by-day volume across " + metrics.spanDays + "-day range (Emerald: Completed · Blue: Active · Red/Amber: Cancel/No-Show)";
+        ? "Month-by-month volume across " + metrics.spanDays + "-day range (Emerald: Completed · Teal: Active · Rose/Amber: Cancel/No-Show)"
+        : "Day-by-day volume across " + metrics.spanDays + "-day range (Emerald: Completed · Teal: Active · Rose/Amber: Cancel/No-Show)";
     }
 
     var trendPeakPill = $("repTrendPeakPill");
@@ -3552,24 +3554,24 @@
             return (
               '<div class="grid grid-cols-[108px_1fr_44px] sm:grid-cols-[136px_1fr_80px] items-center gap-2 text-xs" title="' + escapeHtml(rowTitle) + '">' +
                 '<div class="min-w-0 flex items-center gap-1">' +
-                  '<span class="' + (isPeakBar ? "font-extrabold text-brand-900" : "font-semibold text-slate-700") + ' truncate">' +
+                  '<span class="tabular-nums ' + (isPeakBar ? "font-bold text-slate-900" : "font-medium text-slate-600") + ' truncate">' +
                     escapeHtml(b.label) +
                   "</span>" +
                   (b.isToday
-                    ? '<span class="rounded bg-brand-100 text-brand-800 text-[9px] font-extrabold px-1 py-0.5 shrink-0">TODAY</span>'
+                    ? '<span class="rounded bg-teal-50 border border-teal-200/80 text-teal-800 text-[9px] font-bold px-1 py-0.5 shrink-0">TODAY</span>'
                     : "") +
                 "</div>" +
-                '<div class="h-3 rounded-full bg-slate-100 overflow-hidden">' +
+                '<div class="h-2.5 rounded-full bg-slate-100 overflow-hidden">' +
                   (b.total > 0
                     ? '<div class="h-full rounded-full overflow-hidden flex transition-all duration-300" style="width:' + totalWidth + '%">' +
-                        (b.completed ? '<div class="bg-emerald-500 h-full" style="width:' + compW + '%"></div>' : "") +
-                        (b.active ? '<div class="bg-brand-500 h-full" style="width:' + actW + '%"></div>' : "") +
+                        (b.completed ? '<div class="bg-emerald-600 h-full" style="width:' + compW + '%"></div>' : "") +
+                        (b.active ? '<div class="bg-teal-700 h-full" style="width:' + actW + '%"></div>' : "") +
                         (b.cancelled ? '<div class="bg-rose-500 h-full" style="width:' + canW + '%"></div>' : "") +
                         (b.noShow ? '<div class="bg-amber-400 h-full" style="width:' + nsW + '%"></div>' : "") +
                       "</div>"
                     : "") +
                 "</div>" +
-                '<span class="text-right font-bold ' + (b.total ? "text-slate-800" : "text-slate-400") + ' whitespace-nowrap">' +
+                '<span class="text-right font-bold tabular-nums ' + (b.total ? "text-slate-900" : "text-slate-400") + ' whitespace-nowrap">' +
                   b.total +
                   (b.total > 0 ? '<span class="hidden sm:inline text-[11px] font-medium text-emerald-700 ml-1">' + b.completionPct + "%</span>" : "") +
                 "</span>" +
@@ -3607,62 +3609,62 @@
             d.completionPct >= 75
               ? "text-emerald-700"
               : d.completionPct >= 45
-                ? "text-brand-700"
+                ? "text-teal-700"
                 : "text-amber-700";
           var rateBar =
             d.completionPct >= 75
-              ? "bg-emerald-500"
+              ? "bg-emerald-600"
               : d.completionPct >= 45
-                ? "bg-brand-500"
+                ? "bg-teal-700"
                 : "bg-amber-500";
           var cnsNote = d.cancelNoShow
-            ? '<div class="text-[10px] text-slate-400 font-medium">' + d.cancelled + "c · " + d.noShow + "ns</div>"
+            ? '<div class="text-[10px] text-slate-400 font-medium tabular-nums">' + d.cancelled + "c · " + d.noShow + "ns</div>"
             : "";
 
           return (
-            '<tr class="hover:bg-brand-50/35 transition">' +
+            '<tr class="hover:bg-slate-50/70 transition">' +
               '<td class="py-3 px-4 align-middle">' +
                 '<div class="flex items-start gap-2.5">' +
-                  '<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-extrabold shrink-0 mt-0.5">' +
+                  '<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold tabular-nums shrink-0 mt-0.5">' +
                     (idx + 1) +
                   "</span>" +
                   '<div class="min-w-0">' +
                     '<p class="font-bold text-slate-900 leading-snug">' + escapeHtml(d.nameBn || d.nameEn) + "</p>" +
                     (d.nameBn ? '<p class="text-xs text-slate-500 leading-snug">' + escapeHtml(d.nameEn) + "</p>" : "") +
                     (d.department
-                      ? '<span class="inline-block mt-1 rounded-full bg-brand-50 text-brand-800 border border-brand-100 px-2 py-0.5 text-[10px] font-bold">' +
+                      ? '<span class="inline-block mt-1 rounded-full bg-teal-50 text-teal-800 border border-teal-100 px-2 py-0.5 text-[10px] font-semibold">' +
                           escapeHtml(d.department) +
                         "</span>"
                       : "") +
                   "</div>" +
                 "</div>" +
               "</td>" +
-              '<td class="py-3 px-3 text-center align-middle whitespace-nowrap">' +
+              '<td class="py-3 px-3 text-center align-middle whitespace-nowrap tabular-nums">' +
                 (d.todayCount > 0
-                  ? '<span class="inline-flex items-center justify-center rounded-full bg-brand-50 border border-brand-200 text-brand-800 px-2.5 py-0.5 text-xs font-extrabold">' +
+                  ? '<span class="inline-flex items-center justify-center rounded-full bg-teal-50 border border-teal-200 text-teal-800 px-2.5 py-0.5 text-xs font-bold">' +
                       d.todayCount +
                     "</span>"
-                  : '<span class="text-xs font-semibold text-slate-400">0</span>') +
+                  : '<span class="text-xs font-medium text-slate-400">0</span>') +
               "</td>" +
-              '<td class="py-3 px-3 text-center align-middle whitespace-nowrap">' +
-                '<div class="font-extrabold text-slate-900">' + d.total + "</div>" +
-                '<div class="text-[10px] text-slate-400 font-semibold">' + d.sharePct + "% share</div>" +
+              '<td class="py-3 px-3 text-center align-middle whitespace-nowrap tabular-nums">' +
+                '<div class="font-bold text-slate-900">' + d.total + "</div>" +
+                '<div class="text-[10px] text-slate-400 font-medium">' + d.sharePct + "% share</div>" +
               "</td>" +
-              '<td class="py-3 px-3 text-center align-middle font-bold text-emerald-700 whitespace-nowrap">' +
+              '<td class="py-3 px-3 text-center align-middle font-bold text-emerald-700 tabular-nums whitespace-nowrap">' +
                 d.completed +
               "</td>" +
-              '<td class="py-3 px-3 text-center align-middle font-bold text-brand-700 whitespace-nowrap">' +
+              '<td class="py-3 px-3 text-center align-middle font-bold text-teal-700 tabular-nums whitespace-nowrap">' +
                 d.active +
               "</td>" +
-              '<td class="py-3 px-3 text-center align-middle whitespace-nowrap">' +
+              '<td class="py-3 px-3 text-center align-middle whitespace-nowrap tabular-nums">' +
                 '<div class="font-bold ' + (d.cancelNoShow > 0 ? "text-rose-600" : "text-slate-400") + '">' +
                   d.cancelNoShow +
                 "</div>" +
                 cnsNote +
               "</td>" +
-              '<td class="py-3 px-4 text-right align-middle whitespace-nowrap">' +
+              '<td class="py-3 px-4 text-right align-middle whitespace-nowrap tabular-nums">' +
                 '<div class="inline-flex flex-col items-end gap-1">' +
-                  '<span class="font-extrabold text-xs ' + rateColor + '">' + d.completionPct + "%</span>" +
+                  '<span class="font-bold text-xs ' + rateColor + '">' + d.completionPct + "%</span>" +
                   '<div class="w-20 h-1.5 rounded-full bg-slate-100 overflow-hidden">' +
                     '<div class="h-full rounded-full ' + rateBar + '" style="width:' + d.completionPct + '%"></div>' +
                   "</div>" +
@@ -3679,51 +3681,51 @@
         .map(function (d, idx) {
           var rateBar =
             d.completionPct >= 75
-              ? "bg-emerald-500"
+              ? "bg-emerald-600"
               : d.completionPct >= 45
-                ? "bg-brand-500"
+                ? "bg-teal-700"
                 : "bg-amber-500";
           return (
             '<article class="p-3.5 space-y-2.5 bg-white">' +
               '<div class="flex items-start justify-between gap-2 min-w-0">' +
                 '<div class="flex items-start gap-2 min-w-0">' +
-                  '<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-100 text-slate-700 text-xs font-extrabold shrink-0 mt-0.5">' +
+                  '<span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold tabular-nums shrink-0 mt-0.5">' +
                     (idx + 1) +
                   "</span>" +
                   '<div class="min-w-0">' +
                     '<p class="font-bold text-slate-900 text-sm leading-snug break-words">' + escapeHtml(d.nameBn || d.nameEn) + "</p>" +
                     (d.nameBn ? '<p class="text-[11px] text-slate-500 leading-snug break-words">' + escapeHtml(d.nameEn) + "</p>" : "") +
                     (d.department
-                      ? '<span class="inline-block mt-1 rounded-full bg-brand-50 text-brand-800 px-2 py-0.5 text-[10px] font-bold">' +
+                      ? '<span class="inline-block mt-1 rounded-full bg-teal-50 text-teal-800 border border-teal-100 px-2 py-0.5 text-[10px] font-semibold">' +
                           escapeHtml(d.department) +
                         "</span>"
                       : "") +
                   "</div>" +
                 "</div>" +
-                '<div class="text-right shrink-0">' +
-                  '<span class="inline-block rounded-lg bg-slate-900 text-white px-2 py-0.5 text-xs font-extrabold">' +
+                '<div class="text-right shrink-0 tabular-nums">' +
+                  '<span class="inline-block rounded-lg bg-slate-900 text-white px-2 py-0.5 text-xs font-bold">' +
                     d.total + " total" +
                   "</span>" +
-                  '<p class="text-[10px] font-bold text-brand-700 mt-1">Today: ' + d.todayCount + "</p>" +
+                  '<p class="text-[10px] font-semibold text-teal-700 mt-1">Today: ' + d.todayCount + "</p>" +
                 "</div>" +
               "</div>" +
 
-              '<div class="grid grid-cols-4 gap-1.5 text-center rounded-xl bg-slate-50 border border-slate-100 p-2">' +
+              '<div class="grid grid-cols-4 gap-1.5 text-center rounded-xl bg-slate-50 border border-slate-100 p-2 tabular-nums">' +
                 '<div>' +
-                  '<p class="text-[10px] font-semibold text-slate-500">Done</p>' +
-                  '<p class="text-xs font-extrabold text-emerald-700">' + d.completed + "</p>" +
+                  '<p class="text-[10px] font-medium text-slate-500">Done</p>' +
+                  '<p class="text-xs font-bold text-emerald-700">' + d.completed + "</p>" +
                 "</div>" +
                 '<div>' +
-                  '<p class="text-[10px] font-semibold text-slate-500">Active</p>' +
-                  '<p class="text-xs font-extrabold text-brand-700">' + d.active + "</p>" +
+                  '<p class="text-[10px] font-medium text-slate-500">Active</p>' +
+                  '<p class="text-xs font-bold text-teal-700">' + d.active + "</p>" +
                 "</div>" +
                 '<div>' +
-                  '<p class="text-[10px] font-semibold text-slate-500">Cancel/NS</p>' +
-                  '<p class="text-xs font-extrabold ' + (d.cancelNoShow ? "text-rose-600" : "text-slate-400") + '">' + d.cancelNoShow + "</p>" +
+                  '<p class="text-[10px] font-medium text-slate-500">Cancel/NS</p>' +
+                  '<p class="text-xs font-bold ' + (d.cancelNoShow ? "text-rose-600" : "text-slate-400") + '">' + d.cancelNoShow + "</p>" +
                 "</div>" +
                 '<div>' +
-                  '<p class="text-[10px] font-semibold text-slate-500">Rate</p>' +
-                  '<p class="text-xs font-extrabold text-slate-900">' + d.completionPct + "%</p>" +
+                  '<p class="text-[10px] font-medium text-slate-500">Rate</p>' +
+                  '<p class="text-xs font-bold text-slate-900">' + d.completionPct + "%</p>" +
                 "</div>" +
               "</div>" +
 

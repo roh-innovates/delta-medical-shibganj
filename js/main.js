@@ -318,18 +318,29 @@
         });
     }
 
-    // 1. Slim top bar: shown ONLY when >= 1 chamber is actively running right now
+    // 1. Live Chamber Queue horizontal card grid: shown ONLY when >= 1 chamber is actively running
     if (section && grid) {
       if (runningDocs.length > 0) {
         section.classList.remove("hidden");
         grid.innerHTML = runningDocs.map(function (doc) {
           var docName = doc.name[lang] || doc.name.bn || doc.name.en;
           var slCode = formatSerialCode(doc.current_serial);
+          var specSub = (doc.specialtyLabel && (doc.specialtyLabel[lang] || doc.specialtyLabel.bn || doc.specialtyLabel.en))
+            || (doc.focus && (doc.focus[lang] || doc.focus.bn)) || "";
+          var metaText = doc.room_no
+            ? I18N.t("doc.room") + ": " + doc.room_no
+            : specSub;
           return (
             '<button type="button" data-book-doc="' + escapeHtml(doc.id) + '" ' +
-                    'class="inline-flex items-center gap-2.5 rounded-full bg-white hover:bg-emerald-50/80 border border-emerald-200/80 hover:border-emerald-300 pl-3.5 pr-2.5 py-1.5 text-xs sm:text-sm transition shrink-0 cursor-pointer whitespace-nowrap shadow-[0_1px_2px_rgba(16,185,129,0.08)]">' +
-              '<span class="font-semibold text-slate-800">' + escapeHtml(docName) + "</span>" +
-              '<span class="rounded-full bg-emerald-600 text-white font-bold px-2.5 py-0.5 text-xs tracking-wide">' +
+                    'class="group flex items-center justify-between gap-2.5 rounded-xl bg-slate-50/70 hover:bg-teal-50/70 border border-slate-200/80 hover:border-teal-300 px-3.5 py-2.5 text-left transition cursor-pointer min-w-0">' +
+              '<div class="min-w-0 flex-1">' +
+                '<p class="font-bold text-slate-900 text-xs sm:text-sm leading-snug truncate">' + escapeHtml(docName) + "</p>" +
+                '<p class="text-[11px] text-slate-500 truncate mt-0.5 flex items-center gap-1.5">' +
+                  '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>' +
+                  '<span class="truncate">' + escapeHtml(metaText || I18N.t("queue.shortLabel")) + "</span>" +
+                "</p>" +
+              "</div>" +
+              '<span class="rounded-full bg-teal-700 group-hover:bg-teal-800 text-white font-bold px-2.5 py-1 text-xs tracking-wide shrink-0 whitespace-nowrap">' +
                 escapeHtml(slCode) +
               "</span>" +
             "</button>"
@@ -398,7 +409,7 @@
             "</span>";
 
         return (
-          '<div class="rounded-xl bg-white border ' + (isRunning ? "border-emerald-200 shadow-sm" : "border-slate-200/80") + ' p-3 flex items-center justify-between gap-2.5">' +
+          '<div class="rounded-xl bg-white border ' + (isRunning ? "border-teal-200 shadow-sm" : "border-slate-200/80") + ' p-3 flex items-center justify-between gap-2.5">' +
             '<div class="min-w-0 flex-1">' +
               '<p class="font-bold text-slate-900 text-xs sm:text-sm leading-snug truncate">' + escapeHtml(docName) + "</p>" +
               '<p class="text-[11px] text-slate-500 truncate mt-0.5">' +
@@ -407,7 +418,7 @@
             "</div>" +
             '<div class="flex flex-col items-end gap-1 shrink-0">' +
               badgeHtml +
-              '<button type="button" data-book-doc="' + escapeHtml(doc.id) + '" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer">' +
+              '<button type="button" data-book-doc="' + escapeHtml(doc.id) + '" class="text-[11px] font-semibold text-teal-700 hover:text-teal-800 hover:underline cursor-pointer">' +
                 escapeHtml(I18N.t("doc.serial")) + " →" +
               "</button>" +
             "</div>" +
@@ -584,15 +595,44 @@
     });
   }
 
-  /* ------------ Render Specialty Filter & More Chips ------------ */
+  /* ------------ Render Specialty Filter Pills, Dropdown & More Chips ------------ */
   function renderSpecialtyControls() {
     var lang = I18N.lang;
     var specs = activeSpecialties;
+    var current = state.specialty;
+    var specKeys = Object.keys(specs);
+
+    var tabs = $("specTabs");
+    if (tabs) {
+      var activePillCls =
+        "rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition cursor-pointer bg-teal-700 text-white border border-teal-700 shadow-sm";
+      var idlePillCls =
+        "rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900";
+
+      var tabItems = [{ key: "all", label: I18N.t("doc.allSpecialties") }];
+      specKeys.forEach(function (key) {
+        tabItems.push({
+          key: key,
+          label: specs[key][lang] || specs[key].en || specs[key].bn
+        });
+      });
+
+      tabs.innerHTML = tabItems.map(function (item) {
+        var isActive = item.key === current;
+        return (
+          '<button type="button" role="tab" aria-selected="' + (isActive ? "true" : "false") + '" ' +
+          'data-spec-tab="' + escapeHtml(item.key) + '" ' +
+          'class="' + (isActive ? activePillCls : idlePillCls) + '">' +
+            escapeHtml(item.label) +
+          "</button>"
+        );
+      }).join("");
+    }
+
     var select = $("specFilter");
     if (select) {
-      var current = state.specialty;
       var html = '<option value="all">' + escapeHtml(I18N.t("doc.allSpecialties")) + "</option>";
-      Object.keys(specs).forEach(function (key) {
+      specKeys.forEach(function (key) {
         var sel = key === current ? " selected" : "";
         html += '<option value="' + escapeHtml(key) + '"' + sel + ">" + escapeHtml(specs[key][lang] || specs[key].en || specs[key].bn) + "</option>";
       });
@@ -601,7 +641,7 @@
 
     var more = $("moreSpecs");
     if (more) {
-      more.innerHTML = Object.keys(specs).map(function (key) {
+      more.innerHTML = specKeys.map(function (key) {
         return (
           '<a href="#doctors" data-filter-spec="' + escapeHtml(key) + '" ' +
           'class="chip">' + escapeHtml(specs[key][lang] || specs[key].en || specs[key].bn) + " →</a>"
@@ -711,98 +751,101 @@
 
       var badgesHtml = "";
       if (doc.specialtyLabel && (doc.specialtyLabel[lang] || doc.specialtyLabel.bn || doc.specialtyLabel.en)) {
-        badgesHtml = '<span class="doc-badge">' + escapeHtml(doc.specialtyLabel[lang] || doc.specialtyLabel.bn || doc.specialtyLabel.en) + "</span>";
+        badgesHtml =
+          '<span class="inline-block bg-teal-50 text-teal-800 text-xs font-semibold px-2.5 py-1 rounded-full leading-tight">' +
+            escapeHtml(doc.specialtyLabel[lang] || doc.specialtyLabel.bn || doc.specialtyLabel.en) +
+          "</span>";
       } else {
         badgesHtml = (doc.specialties || []).map(function (sp) {
           var label = specs[sp] ? (specs[sp][lang] || specs[sp].en || specs[sp].bn) : sp;
-          return '<span class="doc-badge">' + escapeHtml(label) + "</span>";
+          return (
+            '<span class="inline-block bg-teal-50 text-teal-800 text-xs font-semibold px-2.5 py-1 rounded-full leading-tight">' +
+              escapeHtml(label) +
+            "</span>"
+          );
         }).join(" ");
       }
 
       var avatarCls = doc.isUploadedPhoto
-        ? "doc-avatar doc-avatar--uploaded group relative"
-        : "doc-avatar group relative";
+        ? "doc-avatar doc-avatar--uploaded w-16 h-16 rounded-2xl ring-2 ring-teal-50 group relative cursor-pointer"
+        : "doc-avatar w-16 h-16 rounded-2xl ring-2 ring-teal-50 group relative cursor-pointer";
       var avatarHtml = hasPoster
         ? '<button type="button" data-poster-doc="' + escapeHtml(doc.id) + '" class="' + avatarCls + '" title="' + escapeHtml(I18N.t("doc.poster")) + '">' +
-            '<img src="' + escapeHtml(doc.poster) + '" loading="lazy" decoding="async" ' +
+            '<img src="' + escapeHtml(doc.poster) + '" loading="lazy" decoding="async" class="w-full h-full object-cover" ' +
               'style="object-position:' + faceX + "% " + faceY + '%" ' +
               'alt="' + escapeHtml(I18N.t("doc.photoAlt", { name: name })) + '" />' +
           "</button>"
-        : '<div class="doc-avatar grid place-items-center text-brand-600" aria-hidden="true">' +
-            '<svg class="icon w-8 h-8"><use href="#i-steth"/></svg>' +
+        : '<div class="w-16 h-16 rounded-2xl bg-teal-50 text-teal-700 ring-2 ring-teal-50 grid place-items-center shrink-0" aria-hidden="true">' +
+            '<svg class="icon w-7 h-7"><use href="#i-steth"/></svg>' +
           "</div>";
 
       var schedLines = formatScheduleLines(doc, lang).map(function (line) {
         var pillClass = line.isDaily
-          ? "bg-emerald-100 text-emerald-800"
-          : "bg-brand-100 text-brand-800";
+          ? "bg-teal-100/80 text-teal-900"
+          : "bg-white border border-slate-200/80 text-slate-700";
         return (
           '<div class="flex flex-wrap items-center justify-between gap-1.5">' +
             (line.dayPart
-              ? '<span class="inline-block text-xs font-bold px-2 py-0.5 rounded-md ' + pillClass + '">' +
+              ? '<span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md ' + pillClass + '">' +
                   escapeHtml(line.dayPart) +
                 "</span>"
               : "") +
-            '<span class="font-semibold text-slate-700 text-xs sm:text-sm">' +
+            '<span class="font-medium text-slate-700 text-xs">' +
               escapeHtml(line.timePart) +
             "</span>" +
           "</div>"
         );
-      }).join('<div class="my-1 border-t border-slate-200/70"></div>');
+      }).join('<div class="my-1.5 border-t border-slate-200/70"></div>');
 
       var roomHtml = doc.room_no
-        ? '<p class="mt-2 pt-2 border-t border-slate-200/70 text-xs font-semibold text-slate-600 flex items-center gap-1.5">' +
-            '<svg class="icon w-3.5 h-3.5 text-brand-600"><use href="#i-pin"/></svg>' +
-            '<span>' + escapeHtml(I18N.t("doc.room")) + ": " + escapeHtml(doc.room_no) + "</span>" +
+        ? '<p class="mt-2 pt-2 border-t border-slate-200/70 text-xs font-medium text-slate-500 flex items-center gap-1.5">' +
+            '<svg class="icon w-3.5 h-3.5 text-teal-700 shrink-0"><use href="#i-pin"/></svg>' +
+            "<span>" + escapeHtml(I18N.t("doc.room")) + ": " + escapeHtml(doc.room_no) + "</span>" +
           "</p>"
         : "";
 
       var liveDocPill = isDoctorQueueRunningToday(doc)
-        ? '<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 px-2 py-0.5 text-[11px] font-bold whitespace-nowrap">' +
+        ? '<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap">' +
             '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>' +
-            "<span>চলমান সিরিয়াল: " + escapeHtml(formatSerialCode(doc.current_serial)) + "</span>" +
+            "<span>" + escapeHtml(formatSerialCode(doc.current_serial)) + "</span>" +
           "</span>"
         : "";
 
       return (
-        '<article class="doc-card">' +
-          '<div class="p-5">' +
-            '<div class="flex items-start gap-3.5">' +
-              avatarHtml +
-              '<div class="min-w-0 flex-1">' +
-                '<div class="flex flex-wrap gap-1.5">' + badgesHtml + liveDocPill + "</div>" +
-                '<h3 class="mt-1.5 text-[1.2rem] sm:text-xl font-bold text-brand-950 leading-snug">' + escapeHtml(name) + "</h3>" +
-                (!doc.fromSupabase && focus ? '<p class="text-xs font-semibold text-delta-600 mt-0.5">' + escapeHtml(focus) + "</p>" : "") +
-              "</div>" +
-            "</div>" +
-
-            (degrees ? '<p class="mt-3 text-sm font-medium text-slate-700 leading-relaxed">' + escapeHtml(degrees) + "</p>" : "") +
-            (desig ? '<p class="mt-1 text-xs text-slate-500 leading-relaxed">' + escapeHtml(desig) + "</p>" : "") +
-
-            '<div class="doc-sched mt-4">' +
-              '<p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center gap-1">' +
-                '<svg class="icon w-3.5 h-3.5 text-brand-600"><use href="#i-clock"/></svg>' +
-                '<span>' + escapeHtml(I18N.t("doc.schedule")) + "</span>" +
-              "</p>" +
-              schedLines +
-              roomHtml +
+        '<article class="flex flex-col h-full bg-white rounded-2xl border border-slate-200/90 hover:border-teal-300 hover:shadow-md shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] transition-all p-5">' +
+          // Top row: Portrait beside Doctor Name & Specialty Badge
+          '<div class="flex items-start gap-3.5">' +
+            avatarHtml +
+            '<div class="min-w-0 flex-1">' +
+              '<h3 class="text-lg font-bold text-slate-900 leading-snug">' + escapeHtml(name) + "</h3>" +
+              '<div class="mt-1.5 flex flex-wrap items-center gap-1.5">' + badgesHtml + liveDocPill + "</div>" +
             "</div>" +
           "</div>" +
 
-          '<div class="px-5 pb-5 pt-2 flex items-center gap-2 border-t border-slate-100">' +
-            '<button type="button" data-book-doc="' + escapeHtml(doc.id) + '" class="btn btn-brand flex-1 justify-center text-sm py-2.5">' +
+          // Middle: Degrees, Designation & Hairline-Separated Tidy Schedule Box
+          '<div class="mt-3.5 flex-1 flex flex-col">' +
+            (degrees ? '<p class="text-sm text-slate-700 font-medium leading-relaxed">' + escapeHtml(degrees) + "</p>" : "") +
+            (desig ? '<p class="text-xs text-slate-500 mt-1 leading-relaxed">' + escapeHtml(desig) + "</p>" : "") +
+            (!doc.fromSupabase && focus && !desig ? '<p class="text-xs text-slate-500 mt-1 leading-relaxed">' + escapeHtml(focus) + "</p>" : "") +
+
+            '<div class="mt-3.5 pt-3.5 border-t border-slate-100">' +
+              '<div class="bg-slate-50 rounded-xl p-3 text-xs text-slate-700 border border-slate-100">' +
+                '<p class="text-[11px] font-semibold text-slate-500 mb-1.5 flex items-center gap-1">' +
+                  '<svg class="icon w-3.5 h-3.5 text-teal-700 shrink-0"><use href="#i-clock"/></svg>' +
+                  "<span>" + escapeHtml(I18N.t("doc.schedule")) + "</span>" +
+                "</p>" +
+                schedLines +
+                roomHtml +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+
+          // Bottom: Full-width Clinical Teal Book Serial Button
+          '<div class="mt-auto pt-4">' +
+            '<button type="button" data-book-doc="' + escapeHtml(doc.id) + '" class="w-full inline-flex items-center justify-center gap-2 bg-teal-700 hover:bg-teal-800 active:translate-y-px text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow-sm transition cursor-pointer">' +
               '<svg class="icon w-4 h-4"><use href="#i-cal"/></svg>' +
               "<span>" + escapeHtml(I18N.t("doc.serial")) + "</span>" +
             "</button>" +
-            '<a href="tel:+8801724363838" class="btn btn-outline text-sm py-2.5 px-3" aria-label="' + escapeHtml(I18N.t("doc.call") + " " + name) + '">' +
-              '<svg class="icon w-4 h-4 text-delta-600"><use href="#i-phone"/></svg>' +
-              "<span>" + escapeHtml(I18N.t("doc.call")) + "</span>" +
-            "</a>" +
-            (hasPoster
-              ? '<button type="button" data-poster-doc="' + escapeHtml(doc.id) + '" class="btn btn-outline text-sm py-2.5 px-3" title="' + escapeHtml(I18N.t("doc.poster")) + '" aria-label="' + escapeHtml(I18N.t("doc.poster") + " - " + name) + '">' +
-                  '<svg class="icon w-4 h-4 text-brand-600"><use href="#i-img"/></svg>' +
-                "</button>"
-              : "") +
           "</div>" +
         "</article>"
       );
@@ -953,7 +996,7 @@
     }
   }
 
-  /* ------------ Serial Card Tab Switcher (Book vs Check My Serial) ------------ */
+  /* ------------ Serial Card Focus / Tab Switcher (Side-by-Side + Tab Compatible) ------------ */
   function switchSerialCardTab(tabName) {
     activeSerialTab = tabName === "lookup" ? "lookup" : "book";
     var isBook = activeSerialTab === "book";
@@ -963,19 +1006,19 @@
     var bookForm = $("serialForm");
     var lookupPanel = $("serialLookupPanel");
 
-    var activeCls = "rounded-xl px-2.5 sm:px-4 py-3 text-sm sm:text-base font-bold transition-all bg-sky-100 text-brand-900 border-2 border-sky-400 shadow-sm cursor-pointer text-center inline-flex items-center justify-center gap-1.5 leading-snug";
-    var idleCls = "rounded-xl px-2.5 sm:px-4 py-3 text-sm sm:text-base font-semibold transition-all bg-white text-slate-600 border-2 border-slate-200/80 hover:bg-sky-50 hover:text-brand-800 hover:border-sky-200 cursor-pointer text-center inline-flex items-center justify-center gap-1.5 leading-snug";
+    // Only toggle visibility when legacy tab switcher buttons exist; side-by-side panels stay visible
+    if (bookTab && lookupTab) {
+      var activeCls = "rounded-xl px-2.5 sm:px-4 py-3 text-sm sm:text-base font-bold transition-all bg-teal-50 text-teal-900 border-2 border-teal-500 shadow-sm cursor-pointer text-center inline-flex items-center justify-center gap-1.5 leading-snug";
+      var idleCls = "rounded-xl px-2.5 sm:px-4 py-3 text-sm sm:text-base font-semibold transition-all bg-white text-slate-600 border-2 border-slate-200/80 hover:bg-teal-50/50 hover:text-teal-800 cursor-pointer text-center inline-flex items-center justify-center gap-1.5 leading-snug";
 
-    if (bookTab) {
       bookTab.setAttribute("aria-selected", isBook ? "true" : "false");
       bookTab.className = isBook ? activeCls : idleCls;
-    }
-    if (lookupTab) {
       lookupTab.setAttribute("aria-selected", isBook ? "false" : "true");
       lookupTab.className = isBook ? idleCls : activeCls;
+
+      if (bookForm) bookForm.classList.toggle("hidden", !isBook);
+      if (lookupPanel) lookupPanel.classList.toggle("hidden", isBook);
     }
-    if (bookForm) bookForm.classList.toggle("hidden", !isBook);
-    if (lookupPanel) lookupPanel.classList.toggle("hidden", isBook);
 
     if (!isBook) {
       var lookupPhone = $("lookupPhone");
@@ -984,6 +1027,12 @@
           var saved = localStorage.getItem(LAST_PHONE_KEY);
           if (saved) lookupPhone.value = saved;
         } catch (e) { /* ignore storage errors */ }
+      }
+      if (lookupPanel && !(bookTab && lookupTab)) {
+        lookupPanel.classList.add("ring-2", "ring-teal-500/40");
+        setTimeout(function () {
+          lookupPanel.classList.remove("ring-2", "ring-teal-500/40");
+        }, 1600);
       }
     }
   }
@@ -1766,6 +1815,7 @@
     if (specFilter) {
       specFilter.addEventListener("change", function () {
         state.specialty = specFilter.value || "all";
+        renderSpecialtyControls();
         renderDoctors();
       });
     }
@@ -1779,13 +1829,23 @@
         state.day = "all";
         if (searchInput) searchInput.value = "";
         if (specFilter) specFilter.value = "all";
+        renderSpecialtyControls();
         renderDayChips();
         renderDoctors();
       });
     }
 
-    // Delegated clicks (day chips, book doctor, poster lightbox, department filter/serial links)
+    // Delegated clicks (specialty pills, day chips, book doctor, poster lightbox, department filter/serial links)
     document.addEventListener("click", function (e) {
+      var specTabBtn = e.target.closest("[data-spec-tab]");
+      if (specTabBtn) {
+        state.specialty = specTabBtn.getAttribute("data-spec-tab") || "all";
+        if (specFilter) specFilter.value = state.specialty;
+        renderSpecialtyControls();
+        renderDoctors();
+        return;
+      }
+
       var dayBtn = e.target.closest("[data-day-chip]");
       if (dayBtn) {
         state.day = dayBtn.getAttribute("data-day-chip") || "all";
@@ -1816,6 +1876,7 @@
         state.search = "";
         if (searchInput) searchInput.value = "";
         if (specFilter) specFilter.value = state.specialty;
+        renderSpecialtyControls();
         renderDayChips();
         renderDoctors();
         return;
@@ -1865,8 +1926,12 @@
       var lookupBookNewBtn = e.target.closest("[data-lookup-book-new]");
       if (lookupBookNewBtn) {
         switchSerialCardTab("book");
-        var fNameEl = $("fName");
-        if (fNameEl) fNameEl.focus();
+        var serialSec = $("serial");
+        if (serialSec) serialSec.scrollIntoView({ behavior: "smooth", block: "start" });
+        setTimeout(function () {
+          var fNameEl = $("fName");
+          if (fNameEl) fNameEl.focus({ preventScroll: true });
+        }, 350);
       }
     });
 
@@ -1925,8 +1990,8 @@
       openLookupFromPopoverBtn.addEventListener("click", function () {
         setQueuePopoverOpen(false);
         switchSerialCardTab("lookup");
-        var serialSection = $("serial");
-        if (serialSection) serialSection.scrollIntoView({ behavior: "smooth" });
+        var lookupEl = $("serialLookupPanel") || $("serial");
+        if (lookupEl) lookupEl.scrollIntoView({ behavior: "smooth", block: "start" });
         setTimeout(function () {
           var lp = $("lookupPhone");
           if (lp) lp.focus({ preventScroll: true });
@@ -1986,7 +2051,9 @@
           if (entry.isIntersecting) {
             var id = "#" + entry.target.id;
             navLinks.forEach(function (link) {
-              link.classList.toggle("is-active", link.getAttribute("href") === id);
+              var href = link.getAttribute("href");
+              var matched = href === id || (id === "#serial" && href === "#serialLookupPanel");
+              link.classList.toggle("is-active", matched);
             });
           }
         });
@@ -1995,6 +2062,15 @@
         var el = $(id);
         if (el) obs.observe(el);
       });
+    }
+
+    // Pre-fill saved phone in always-visible Check My Serial card
+    var initialLookupPhone = $("lookupPhone");
+    if (initialLookupPhone && !initialLookupPhone.value) {
+      try {
+        var rememberedPhone = localStorage.getItem(LAST_PHONE_KEY);
+        if (rememberedPhone) initialLookupPhone.value = rememberedPhone;
+      } catch (e) { /* ignore storage errors */ }
     }
 
     // Serial Card Tabs (Book New vs Check My Serial) & Form listeners

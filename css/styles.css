@@ -1,21 +1,22 @@
 /* =====================================================================
  * Delta Medical Center & Mother and Child Hospital — Custom Styles
- * - Font switching: Hind Siliguri for Bangla (lang="bn"), Inter for English (lang="en")
+ * - Modern Clinical Teal & Slate healthcare palette
+ * - Font stack: Hind Siliguri (Bangla) + Plus Jakarta Sans (English)
  * - Component helpers matching index.html and js/main.js
  * ===================================================================== */
 
 :root {
-  --brand-50: #eef7fd;
-  --brand-100: #d6ecfa;
-  --brand-600: #0b77c2;
-  --brand-700: #0a5f9c;
-  --brand-800: #0d4f80;
-  --brand-950: #0b2a46;
+  --brand-50: #f0fdfa;
+  --brand-100: #ccfbf1;
+  --brand-600: #0f766e;
+  --brand-700: #115e59;
+  --brand-800: #134e4a;
+  --brand-950: #0f172a;
   --delta-50: #fef2f2;
-  --delta-600: #d01c24;
-  --delta-700: #ae161d;
-  --wa-green: #1fa855;
-  --wa-green-dark: #178a43;
+  --delta-600: #b91c1c;
+  --delta-700: #991b1b;
+  --wa-green: #15803d;
+  --wa-green-dark: #166534;
 }
 
 html {
@@ -24,12 +25,12 @@ html {
 }
 
 html[lang="bn"] body {
-  font-family: "Hind Siliguri", system-ui, -apple-system, sans-serif;
+  font-family: "Hind Siliguri", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   line-height: 1.65;
 }
 
 html[lang="en"] body {
-  font-family: "Inter", "Hind Siliguri", system-ui, -apple-system, sans-serif;
+  font-family: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, sans-serif;
   line-height: 1.6;
 }
 
@@ -81,16 +82,16 @@ html[lang="en"] body {
 .nav-link {
   display: inline-flex;
   align-items: center;
-  padding: 0.5rem 0.85rem;
-  border-radius: 0.75rem;
-  color: #334155;
+  padding: 0.45rem 0.85rem;
+  border-radius: 0.65rem;
+  color: #475569;
   font-weight: 600;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 .nav-link:hover,
 .nav-link.is-active {
   background: var(--brand-50);
-  color: var(--brand-700);
+  color: var(--brand-600);
 }
 
 .mobile-link {
@@ -102,7 +103,7 @@ html[lang="en"] body {
 }
 .mobile-link:hover {
   background: var(--brand-50);
-  color: var(--brand-700);
+  color: var(--brand-600);
 }
 
 /* Language Toggle Pill */
@@ -110,14 +111,14 @@ html[lang="en"] body {
   display: inline-flex;
   align-items: center;
   background: #f1f5f9;
-  border: 1px solid #cbd5e1;
+  border: 1px solid #e2e8f0;
   padding: 0.175rem;
   border-radius: 9999px;
 }
 .lang-toggle button {
-  padding: 0.3rem 0.7rem;
+  padding: 0.25rem 0.6rem;
   border-radius: 9999px;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: #475569;
   transition: all 0.15s ease;
@@ -127,7 +128,7 @@ html[lang="en"] body {
 .lang-toggle button[aria-pressed="true"] {
   background: var(--brand-600);
   color: #fff;
-  box-shadow: 0 2px 6px rgba(11, 119, 194, 0.35);
+  box-shadow: 0 1px 4px rgba(15, 118, 110, 0.25);
 }
 
 /* Buttons */
@@ -287,7 +288,7 @@ html[lang="en"] body {
 
 /* Section typography */
 .section-head {
-  max-width: 42rem;
+  max-width: 44rem;
 }
 .eyebrow {
   display: inline-block;
@@ -298,55 +299,65 @@ html[lang="en"] body {
   color: var(--brand-600);
 }
 .section-title {
-  margin-top: 0.25rem;
+  margin-top: 0.3rem;
   font-size: clamp(1.65rem, 3vw, 2.25rem);
-  font-weight: 800;
-  color: var(--brand-950);
-  line-height: 1.22;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.32;
 }
 .section-lead {
   margin-top: 0.5rem;
-  font-size: 1.05rem;
+  font-size: 1rem;
   color: #475569;
+  line-height: 1.65;
 }
 
 /* Form inputs & selects */
 .field {
   width: 100%;
-  border: 1.5px solid #cbd5e1;
-  background: #fff;
+  height: 2.75rem;
+  border: 1px solid #cbd5e1;
+  background: rgba(248, 250, 252, 0.5);
   color: #0f172a;
-  border-radius: 0.85rem;
-  padding: 0.7rem 0.9rem;
-  font-size: 0.975rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  border-radius: 0.75rem;
+  padding: 0 0.875rem;
+  font-size: 1rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.field.pl-11 {
+  padding-left: 2.75rem;
+}
+.field.pr-10 {
+  padding-right: 2.5rem;
 }
 .field:focus {
   outline: none;
-  border-color: var(--brand-600);
-  box-shadow: 0 0 0 3.5px rgba(11, 119, 194, 0.16);
+  background: #fff;
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
 }
 .field.is-invalid {
-  border-color: var(--delta-600);
+  border-color: #dc2626;
+  background: #fef2f2;
 }
 
 .label {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  font-weight: 700;
-  font-size: 0.925rem;
+  font-weight: 600;
+  font-size: 0.9rem;
   color: #1e293b;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.375rem;
 }
 .err {
   margin-top: 0.3rem;
-  font-size: 0.825rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--delta-600);
+  color: #dc2626;
 }
 
-/* Visiting day filter chips */
+/* Visiting day & specialty filter chips */
 .chip-row {
   display: flex;
   flex-wrap: wrap;
@@ -356,64 +367,49 @@ html[lang="en"] body {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.42rem 0.85rem;
+  padding: 0.38rem 0.85rem;
   border-radius: 9999px;
-  border: 1.5px solid #cbd5e1;
-  background: #f8fafc;
-  color: #334155;
-  font-size: 0.875rem;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 .chip:hover {
-  border-color: var(--brand-600);
-  color: var(--brand-700);
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
 }
 .chip.is-active {
   background: var(--brand-600);
   border-color: var(--brand-600);
   color: #fff;
-  box-shadow: 0 3px 10px -2px rgba(11, 119, 194, 0.45);
+  box-shadow: 0 1px 4px rgba(15, 118, 110, 0.25);
 }
 .chip-today {
   font-size: 0.7rem;
   font-weight: 700;
   padding: 0.08rem 0.42rem;
   border-radius: 9999px;
-  background: #fef3c7;
-  color: #92400e;
+  background: #f0fdfa;
+  color: #0f766e;
 }
 .chip.is-active .chip-today {
-  background: #fde68a;
-  color: #78350f;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
 }
 
-/* Doctor Cards */
-.doc-card {
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 1.35rem;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.12);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-}
-.doc-card:hover {
-  transform: translateY(-2px);
-  border-color: #bae6fd;
-  box-shadow: 0 14px 28px -12px rgba(11, 42, 70, 0.2);
-}
+/* Doctor Cards & Portrait Focal-Point Framing */
 .doc-avatar {
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 4rem;
+  height: 4rem;
   border-radius: 1rem;
   overflow: hidden;
   flex-shrink: 0;
   background: var(--brand-50);
-  border: 2px solid #e0f2fe;
+  box-shadow: 0 0 0 2px #f0fdfa, 0 0 0 3px #e2e8f0;
 }
 .doc-avatar img {
   width: 100%;
@@ -423,22 +419,6 @@ html[lang="en"] body {
 }
 .doc-avatar--uploaded img {
   transform: none;
-}
-.doc-badge {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0.2rem 0.6rem;
-  border-radius: 9999px;
-  background: var(--brand-50);
-  color: var(--brand-700);
-}
-.doc-sched {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.85rem;
-  padding: 0.6rem 0.75rem;
-  font-size: 0.85rem;
 }
 
 /* Department & Service Cards */
@@ -566,19 +546,19 @@ html[lang="en"] body {
 
 /* Sticky Floating Live Serial Pill & Pop-up Activity */
 .live-fab {
-  box-shadow: 0 10px 26px -6px rgba(6, 78, 59, 0.55), 0 0 0 0 rgba(52, 211, 153, 0.45);
+  box-shadow: 0 10px 24px -6px rgba(15, 118, 110, 0.5), 0 0 0 0 rgba(52, 211, 153, 0.45);
   animation: liveFabPop 4.8s ease-in-out infinite, liveFabRing 2.6s ease-out infinite;
 }
 .live-fab:hover,
 .live-fab[aria-expanded="true"] {
   animation: none;
-  box-shadow: 0 12px 28px -6px rgba(6, 78, 59, 0.65);
+  box-shadow: 0 12px 26px -6px rgba(15, 118, 110, 0.6);
 }
 .live-fab[aria-expanded="true"] .live-fab-chev {
   transform: rotate(0deg);
 }
 .live-fab--live {
-  box-shadow: 0 10px 28px -5px rgba(6, 78, 59, 0.65), 0 0 0 0 rgba(52, 211, 153, 0.6);
+  box-shadow: 0 10px 26px -5px rgba(15, 118, 110, 0.6), 0 0 0 0 rgba(52, 211, 153, 0.55);
 }
 @keyframes liveFabPop {
   0%, 76%, 100% { transform: translateY(0) scale(1); }
@@ -587,9 +567,9 @@ html[lang="en"] body {
   93% { transform: translateY(-3px) scale(1.02); }
 }
 @keyframes liveFabRing {
-  0% { box-shadow: 0 10px 26px -6px rgba(6, 78, 59, 0.55), 0 0 0 0 rgba(52, 211, 153, 0.55); }
-  70% { box-shadow: 0 10px 26px -6px rgba(6, 78, 59, 0.55), 0 0 0 11px rgba(52, 211, 153, 0); }
-  100% { box-shadow: 0 10px 26px -6px rgba(6, 78, 59, 0.55), 0 0 0 0 rgba(52, 211, 153, 0); }
+  0% { box-shadow: 0 10px 24px -6px rgba(15, 118, 110, 0.5), 0 0 0 0 rgba(52, 211, 153, 0.5); }
+  70% { box-shadow: 0 10px 24px -6px rgba(15, 118, 110, 0.5), 0 0 0 11px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 10px 24px -6px rgba(15, 118, 110, 0.5), 0 0 0 0 rgba(52, 211, 153, 0); }
 }
 .live-teaser {
   transform-origin: bottom right;
