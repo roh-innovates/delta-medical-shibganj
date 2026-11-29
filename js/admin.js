@@ -803,14 +803,14 @@
         if (currentStatus === "Pending") {
           quickActionHtml =
             '<button type="button" data-quick-status-id="' + escapeHtml(row.id) + '" data-quick-status="Confirmed" ' +
-                    'class="inline-flex items-center justify-center gap-1 rounded-xl bg-teal-700 hover:bg-teal-800 active:translate-y-px text-white font-semibold text-xs px-3 py-2 shadow-sm transition whitespace-nowrap shrink-0 cursor-pointer">' +
+                    'class="inline-flex items-center justify-center gap-1 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs px-3 py-2 shadow-sm transition-transform duration-150 active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer">' +
               '<svg class="w-3.5 h-3.5"><use href="#i-check"/></svg>' +
               "<span>Confirm</span>" +
             "</button>";
         } else if (currentStatus === "Confirmed") {
           quickActionHtml =
             '<button type="button" data-quick-status-id="' + escapeHtml(row.id) + '" data-quick-status="Completed" ' +
-                    'class="inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:translate-y-px text-white font-semibold text-xs px-3 py-2 shadow-sm transition whitespace-nowrap shrink-0 cursor-pointer">' +
+                    'class="inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3 py-2 shadow-sm transition-transform duration-150 active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer">' +
               '<svg class="w-3.5 h-3.5"><use href="#i-check"/></svg>' +
               "<span>Complete</span>" +
             "</button>";
@@ -1493,7 +1493,7 @@
     if (repPanel) repPanel.classList.toggle("hidden", !isRep);
 
     var baseTabCls =
-      "w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg px-3.5 sm:px-4 py-2 text-sm transition cursor-pointer ";
+      "w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg px-3.5 sm:px-4 py-2 text-sm transition-colors duration-200 cursor-pointer ";
     var activeTabCls = "bg-white text-teal-800 shadow-sm font-semibold";
     var idleTabCls = "text-slate-600 hover:text-slate-900 font-medium";
 
@@ -1771,6 +1771,22 @@
 
   /* ------------ Live Chamber Queue ("Now Serving") Controls ------------ */
   var queueUpdatingIds = {};
+  var lastKnownAdminSerials = {};
+  var hasSeededAdminSerials = false;
+  var poppingAdminQueueIds = {};
+  var poppingAdminQueueTimers = {};
+
+  function markAdminQueueSerialPop(docId) {
+    var key = String(docId);
+    poppingAdminQueueIds[key] = true;
+    if (poppingAdminQueueTimers[key]) {
+      clearTimeout(poppingAdminQueueTimers[key]);
+    }
+    poppingAdminQueueTimers[key] = setTimeout(function () {
+      delete poppingAdminQueueIds[key];
+      delete poppingAdminQueueTimers[key];
+    }, 450);
+  }
 
   function appointmentMatchesDoctor(row, doc) {
     if (!row || !doc) return false;
@@ -1857,10 +1873,11 @@
       var currentNum = isToday && Number(doc.current_serial) > 0 ? Number(doc.current_serial) : 0;
       var isBusy = !!queueUpdatingIds[String(doc.id)];
       var isLive = currentNum > 0;
+      var isPopping = !!poppingAdminQueueIds[String(doc.id)];
       var slLabel = isLive ? formatSerialCode(currentNum) : "শুরু হয়নি";
 
       var badgeHtml = isLive
-        ? '<span class="inline-flex items-center gap-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-900 px-2.5 py-0.5 text-xs font-bold tabular-nums whitespace-nowrap shrink-0">' +
+        ? '<span class="inline-flex items-center gap-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-900 px-2.5 py-0.5 text-xs font-bold tabular-nums whitespace-nowrap shrink-0' + (isPopping ? " serial-pop" : "") + '">' +
             '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>' +
             "<span>" + escapeHtml(slLabel) + "</span>" +
           "</span>"
@@ -1925,13 +1942,13 @@
             '<div class="inline-flex items-center gap-1 shrink-0">' +
               '<button type="button" data-queue-doctor="' + escapeHtml(doc.id) + '" data-queue-action="prev"' +
                       ((currentNum <= 0 || isBusy) ? " disabled" : "") +
-                      ' class="h-7 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-[11px] tabular-nums leading-none transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">-1</button>' +
+                      ' class="h-7 px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-[11px] tabular-nums leading-none transition-transform duration-150 active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">-1</button>' +
               '<button type="button" data-queue-doctor="' + escapeHtml(doc.id) + '" data-queue-action="next"' +
                       (isBusy ? " disabled" : "") +
-                      ' class="h-7 px-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold text-[11px] tabular-nums leading-none shadow-sm transition cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed">+1 Next</button>' +
+                      ' class="h-7 px-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold text-[11px] tabular-nums leading-none shadow-sm transition-transform duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed">+1 Next</button>' +
               '<button type="button" data-queue-doctor="' + escapeHtml(doc.id) + '" data-queue-action="reset"' +
                       ((currentNum <= 0 || isBusy) ? " disabled" : "") +
-                      ' class="h-7 px-2 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 font-medium text-[11px] leading-none transition cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed">Reset</button>' +
+                      ' class="h-7 px-2 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600 font-medium text-[11px] leading-none transition-colors duration-150 cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed">Reset</button>' +
             "</div>" +
           "</div>" +
 
@@ -1987,6 +2004,10 @@
         }
         doc.current_serial = nextSerial;
         doc.queue_updated_date = today;
+        lastKnownAdminSerials[key] = nextSerial;
+        if (nextSerial > 0 && nextSerial !== currentNum) {
+          markAdminQueueSerialPop(doc.id);
+        }
 
         if (prevRowsToComplete.length > 0) {
           var prevIds = prevRowsToComplete.map(function (r) { return r.id; });
@@ -2051,7 +2072,22 @@
           return;
         }
         if (activeTab === "doctors") setDbError("");
-        doctorsList = Array.isArray(res.data) ? res.data : [];
+        var nextDocs = Array.isArray(res.data) ? res.data : [];
+        var todayStr = todayIso();
+        var nextSerialMap = {};
+        nextDocs.forEach(function (d) {
+          var dKey = String(d.id);
+          var isToday = String(d.queue_updated_date || "").slice(0, 10) === todayStr;
+          var serialNow = isToday && Number(d.current_serial) > 0 ? Number(d.current_serial) : 0;
+          nextSerialMap[dKey] = serialNow;
+          if (hasSeededAdminSerials && serialNow > 0 && serialNow !== (lastKnownAdminSerials[dKey] || 0)) {
+            markAdminQueueSerialPop(d.id);
+          }
+        });
+        lastKnownAdminSerials = nextSerialMap;
+        hasSeededAdminSerials = true;
+
+        doctorsList = nextDocs;
         updateDoctorCounters();
         renderLiveQueueControls();
         renderDoctorsTable();
@@ -2976,9 +3012,9 @@
 
   function updateReportPresetButtons() {
     var activeCls =
-      "rounded-lg border border-teal-700 bg-teal-700 text-white px-2.5 py-1.5 text-xs font-semibold shadow-sm transition cursor-pointer";
+      "rounded-lg border border-teal-700 bg-teal-700 text-white px-2.5 py-1.5 text-xs font-semibold shadow-sm transition-colors duration-200 cursor-pointer";
     var idleCls =
-      "rounded-lg border border-slate-200 bg-slate-50 hover:bg-teal-50 hover:border-teal-200 hover:text-teal-800 text-slate-700 px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer";
+      "rounded-lg border border-slate-200 bg-slate-50 hover:bg-teal-50 hover:border-teal-200 hover:text-teal-800 text-slate-700 px-2.5 py-1.5 text-xs font-semibold transition-colors duration-200 cursor-pointer";
 
     document.querySelectorAll("[data-report-preset]").forEach(function (btn) {
       var key = btn.getAttribute("data-report-preset");
@@ -3952,6 +3988,9 @@
       appointments = [];
       todayQueueAppointments = [];
       doctorsList = [];
+      lastKnownAdminSerials = {};
+      hasSeededAdminSerials = false;
+      poppingAdminQueueIds = {};
       dataWindow = { mode: "recent", from: "", to: "", query: "", hitLimit: false };
       reportRequestSeq++;
       reportState = {

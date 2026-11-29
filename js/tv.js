@@ -19,6 +19,8 @@
   var lastKnownSerials = {};
   var isInitialLoad = true;
   var recentlyFlashedIds = {};
+  var poppingSerialIds = {};
+  var poppingSerialTimers = {};
   var spotlightTimer = null;
   var realtimeChannel = null;
   var realtimeDebounce = null;
@@ -260,7 +262,12 @@
 
     if (docEl) docEl.textContent = nameBn;
     if (metaEl) metaEl.textContent = metaParts.join("  ·  ") || "ডেলটা মেডিকেল সেন্টার";
-    if (slEl) slEl.textContent = slCode;
+    if (slEl) {
+      slEl.textContent = slCode;
+      slEl.classList.remove("serial-pop");
+      void slEl.offsetWidth;
+      slEl.classList.add("serial-pop");
+    }
 
     // Restart slide animation smoothly on rapid successive +1 taps
     wrap.classList.add("hidden");
@@ -490,6 +497,7 @@
         runningGrid.innerHTML = pageDocs.map(function (doc) {
           var idStr = String(doc.id);
           var isFlashing = !!recentlyFlashedIds[idStr];
+          var isPopping = !!poppingSerialIds[idStr];
           var slCode = formatSerialCode(doc.current_serial);
           var nameBn = doc.name_bn || doc.name_en || "—";
           var nameEn = spec.showEn && doc.name_en && doc.name_en !== doc.name_bn ? doc.name_en : "";
@@ -528,7 +536,7 @@
                   '<p class="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-emerald-200/90">NOW SERVING</p>' +
                   '<p class="text-[11px] sm:text-sm font-semibold text-emerald-100 mt-0.5">বর্তমান সিরিয়াল</p>' +
                 "</div>" +
-                '<p class="font-num font-black tracking-tight leading-none ' + spec.slCls + (isFlashing ? " tv-sl-pop" : "") + '">' +
+                '<p class="font-num font-black tracking-tight leading-none ' + spec.slCls + (isPopping ? " serial-pop" : "") + '">' +
                   escapeHtml(slCode) +
                 "</p>" +
               "</div>" +
@@ -650,6 +658,16 @@
 
       if (!isInitialLoad) {
         var prev = lastKnownSerials[key] || 0;
+        if (serialNow > 0 && serialNow !== prev) {
+          poppingSerialIds[key] = true;
+          if (poppingSerialTimers[key]) clearTimeout(poppingSerialTimers[key]);
+          (function (popKey) {
+            poppingSerialTimers[popKey] = setTimeout(function () {
+              delete poppingSerialIds[popKey];
+              delete poppingSerialTimers[popKey];
+            }, 450);
+          })(key);
+        }
         if (serialNow > prev) {
           newlyAdvancedDoc = doc;
           newlyAdvancedSerial = serialNow;

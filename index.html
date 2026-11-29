@@ -105,8 +105,8 @@
   <!-- ============ 1. CLEAN STICKY NAVBAR ============ -->
   <header id="siteHeader" class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 transition-shadow">
     <nav class="mx-auto max-w-7xl px-4 sm:px-6 h-16 lg:h-[72px] flex items-center justify-between gap-3" aria-label="Primary">
-      <a href="#home" class="flex items-center gap-2.5 min-w-0">
-        <img src="assets/logo.jpg" alt="" width="44" height="44" class="w-10 h-10 lg:w-11 lg:h-11 rounded-full ring-1 ring-slate-200 shrink-0" />
+      <a href="#home" class="group flex items-center gap-2.5 min-w-0">
+        <img src="assets/logo.jpg" alt="" width="44" height="44" class="logo-breathe w-10 h-10 lg:w-11 lg:h-11 rounded-full ring-1 ring-slate-200 shrink-0 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3" />
         <span class="min-w-0 leading-tight">
           <span class="block font-bold text-slate-900 text-[15px] sm:text-base lg:text-[17px] truncate" data-i18n="brand.name">ডেলটা মেডিকেল সেন্টার</span>
           <span class="block text-[11px] sm:text-xs text-slate-500 font-medium truncate" data-i18n="brand.sub">এন্ড মা ও শিশু হাসপাতাল, শিবগঞ্জ</span>
@@ -121,7 +121,7 @@
       </ul>
 
       <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-        <a href="tel:+8801724363838" class="hidden xl:inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-teal-700 px-2 py-1.5 rounded-lg transition">
+        <a href="tel:+8801724363838" class="hover-ring hidden xl:inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-teal-700 px-2 py-1.5 rounded-lg transition-colors duration-200">
           <svg class="icon w-4 h-4 text-teal-700"><use href="#i-phone"/></svg>
           <span data-i18n="phone1">০১৭২৪-৩৬৩৮৩৮</span>
         </a>
@@ -132,30 +132,35 @@
           <button type="button" data-lang-btn="en" aria-pressed="false" lang="en">EN</button>
         </div>
 
-        <a href="#serial" class="hidden sm:inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold px-4 py-2.5 shadow-sm transition whitespace-nowrap">
+        <a href="#serial" data-ripple class="btn-shimmer hover-wiggle hidden sm:inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 hover:-translate-y-0.5 hover:shadow-md text-white text-sm font-semibold px-4 py-2.5 shadow-sm transition-all duration-200 active:scale-[0.97] whitespace-nowrap">
           <svg class="icon w-4 h-4"><use href="#i-cal"/></svg>
           <span data-i18n="nav.bookCta">সিরিয়াল নিন</span>
         </a>
 
-        <button id="menuBtn" type="button" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl text-slate-700 hover:bg-slate-100 border border-slate-200/80 transition" aria-expanded="false" aria-controls="mobileMenu" data-i18n-aria="nav.menu" aria-label="মেনু খুলুন">
-          <svg class="icon w-5 h-5" id="menuIcon"><use href="#i-menu"/></svg>
+        <button id="menuBtn" type="button" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl text-slate-700 hover:bg-slate-100 border border-slate-200/80 transition-transform duration-150 active:scale-95" aria-expanded="false" aria-controls="mobileMenu" data-i18n-aria="nav.menu" aria-label="মেনু খুলুন">
+          <svg class="icon w-5 h-5 transition-transform duration-200" id="menuIcon"><use href="#i-menu"/></svg>
         </button>
       </div>
     </nav>
 
+    <!-- Scroll Reading Progress Bar -->
+    <div class="scroll-progress-track" aria-hidden="true">
+      <div id="scrollProgress" class="scroll-progress-bar"></div>
+    </div>
+
     <!-- Mobile menu -->
-    <div id="mobileMenu" class="lg:hidden hidden border-t border-slate-200/80 bg-white">
+    <div id="mobileMenu" class="mobile-menu-anim lg:hidden hidden border-t border-slate-200/80 bg-white">
       <ul class="mx-auto max-w-7xl px-4 py-3 grid gap-1 font-medium text-slate-700">
         <li><a href="#doctors" class="mobile-link" data-i18n="nav.doctors">ডাক্তারবৃন্দ</a></li>
         <li><a href="#serialLookupPanel" class="mobile-link" data-i18n="nav.checkSerial">সিরিয়াল চেক</a></li>
         <li><a href="#services" class="mobile-link" data-i18n="nav.services">ডায়াগনস্টিক সেবা</a></li>
         <li><a href="#contact" class="mobile-link" data-i18n="nav.contact">যোগাযোগ</a></li>
         <li class="pt-2.5 mt-1 border-t border-slate-100 grid grid-cols-2 gap-2">
-          <a href="#serial" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm py-2.5 px-3 transition">
+          <a href="#serial" data-ripple class="btn-shimmer inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm py-2.5 px-3 transition-transform duration-150 active:scale-[0.97]">
             <svg class="icon w-4 h-4"><use href="#i-cal"/></svg>
             <span data-i18n="nav.bookCta">সিরিয়াল নিন</span>
           </a>
-          <a href="tel:+8801724363838" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-50 text-red-700 border border-red-200 font-semibold text-sm py-2.5 px-3 transition">
+          <a href="tel:+8801724363838" class="hover-ring inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-50 text-red-700 border border-red-200 font-semibold text-sm py-2.5 px-3 transition-transform duration-150 active:scale-[0.97]">
             <svg class="icon w-4 h-4"><use href="#i-phone"/></svg>
             <span data-i18n="phone1">০১৭২৪-৩৬৩৮৩৮</span>
           </a>
@@ -167,34 +172,55 @@
   <main id="main">
 
     <!-- ============ 2. EDITORIAL SPLIT HERO ============ -->
-    <section id="home" class="bg-white border-b border-slate-200/80">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 pt-10 pb-12 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-24 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+    <section id="home" class="relative overflow-hidden bg-white border-b border-slate-200/80">
+      <!-- Ambient Clinical Aurora Orbs, Floating Crosses & ECG Pulse Trace -->
+      <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div class="hero-orb hero-orb--teal"></div>
+        <div class="hero-orb hero-orb--emerald"></div>
+        <div class="hero-orb hero-orb--sky"></div>
+        <span class="float-cross float-cross--1">+</span>
+        <span class="float-cross float-cross--2">+</span>
+        <span class="float-cross float-cross--3">+</span>
+        <span class="float-cross float-cross--4">+</span>
+        <span class="float-cross float-cross--5">+</span>
+        <svg class="absolute bottom-3 left-0 w-full h-14 opacity-45" viewBox="0 0 1200 60" fill="none" preserveAspectRatio="none">
+          <path class="ecg-trace-path" d="M0 36 L190 36 L212 36 L224 14 L238 52 L252 24 L264 36 L520 36 L542 36 L554 10 L568 54 L582 22 L594 36 L880 36 L902 36 L914 14 L928 50 L942 24 L954 36 L1200 36" stroke="#14b8a6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+
+      <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 pt-10 pb-12 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-24 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         <div class="lg:col-span-7">
-          <div class="flex flex-wrap items-center gap-2">
-            <p class="inline-flex items-center gap-2 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 px-3.5 py-1.5 text-xs sm:text-sm font-semibold">
-              <span class="w-2 h-2 rounded-full bg-teal-600 shrink-0" aria-hidden="true"></span>
+          <div class="reveal-up flex flex-wrap items-center gap-2">
+            <p class="inline-flex items-center gap-2 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 px-3.5 py-1.5 text-xs sm:text-sm font-semibold shadow-sm">
+              <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-teal-600"></span>
+              </span>
               <span data-i18n="hero.badge">২৪/৭ জরুরি ও মা-শিশু চিকিৎসা সেবা · শিবগঞ্জ</span>
             </p>
-            <a href="tel:+8801724363838" class="inline-flex items-center gap-1.5 rounded-full bg-red-50 border border-red-200 text-red-700 hover:bg-red-100/70 px-3 py-1.5 text-xs sm:text-sm font-semibold transition">
-              <span class="w-2 h-2 rounded-full bg-red-600 shrink-0" aria-hidden="true"></span>
+            <a href="tel:+8801724363838" class="hotline-pulse hover-ring inline-flex items-center gap-1.5 rounded-full bg-red-50 border border-red-200 text-red-700 hover:bg-red-100/80 px-3 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5">
+              <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-80"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-red-600"></span>
+              </span>
               <span data-i18n="hero.hotlineLabel">২৪/৭ জরুরি হটলাইন</span>:
               <span data-i18n="phone1">০১৭২৪-৩৬৩৮৩৮</span>
             </a>
           </div>
 
-          <h1 class="mt-6 font-bold text-slate-900 leading-[1.3] text-[1.95rem] sm:text-4xl lg:text-[3rem] lg:leading-[1.22] tracking-tight">
+          <h1 class="reveal-up mt-6 font-bold text-slate-900 leading-[1.3] text-[1.95rem] sm:text-4xl lg:text-[3rem] lg:leading-[1.22] tracking-tight">
             <span data-i18n="hero.title1">মা ও শিশুর নিরাপদ চিকিৎসা,</span>
-            <span class="block text-teal-700 mt-1" data-i18n="hero.title2">নির্ভুল পরীক্ষা — এক ছাদের নিচে</span>
+            <span class="block text-gradient-flow mt-1" data-i18n="hero.title2">নির্ভুল পরীক্ষা — এক ছাদের নিচে</span>
           </h1>
 
-          <p class="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl" data-i18n="hero.lead">গর্ভকালীন সেবা, গাইনি ও শিশু বিশেষজ্ঞের পরামর্শ এবং আধুনিক ৪ডি আল্ট্রাসনোগ্রাফি, ডিজিটাল এক্স-রে ও প্যাথলজি — শিবগঞ্জের হাসপাতাল রোডে।</p>
+          <p class="reveal-up mt-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl" data-i18n="hero.lead">গর্ভকালীন সেবা, গাইনি ও শিশু বিশেষজ্ঞের পরামর্শ এবং আধুনিক ৪ডি আল্ট্রাসনোগ্রাফি, ডিজিটাল এক্স-রে ও প্যাথলজি — শিবগঞ্জের হাসপাতাল রোডে।</p>
 
-          <div class="mt-7 flex flex-col sm:flex-row sm:flex-wrap gap-3">
-            <a href="#serial" class="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold px-6 py-3.5 text-base shadow-sm transition">
+          <div class="reveal-up mt-7 flex flex-col sm:flex-row sm:flex-wrap gap-3">
+            <a href="#serial" data-ripple class="btn-shimmer hover-wiggle inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 hover:bg-teal-800 hover:-translate-y-0.5 hover:shadow-lg text-white font-semibold px-6 py-3.5 text-base shadow-sm transition-all duration-200 active:scale-[0.97]">
               <svg class="icon w-5 h-5"><use href="#i-cal"/></svg>
               <span data-i18n="hero.onlineSerial">অনলাইনে সিরিয়াল নিন</span>
             </a>
-            <a href="#doctors" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold px-6 py-3.5 text-base transition">
+            <a href="#doctors" class="hover-wiggle inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-teal-50/50 text-slate-800 border border-slate-300 hover:border-teal-300 hover:-translate-y-0.5 hover:shadow-md font-semibold px-6 py-3.5 text-base transition-all duration-200 active:scale-[0.97]">
               <svg class="icon w-5 h-5 text-teal-700"><use href="#i-steth"/></svg>
               <span data-i18n="hero.viewDoctors">বিশেষজ্ঞ ডাক্তার দেখুন</span>
             </a>
@@ -202,15 +228,15 @@
 
           <!-- Minimalist 3-column Trust Metric Row -->
           <dl class="mt-10 pt-7 border-t border-slate-200/80 grid grid-cols-3 gap-4 sm:gap-6">
-            <div class="min-w-0">
+            <div class="reveal-scale metric-card min-w-0">
               <dd id="statDoctors" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">১৫+</dd>
               <dt class="mt-1 text-xs sm:text-sm font-medium text-slate-600 leading-snug" data-i18n="hero.stat.doctors">বিশেষজ্ঞ চিকিৎসক</dt>
             </div>
-            <div class="min-w-0 border-l border-slate-200/80 pl-4 sm:pl-6">
+            <div class="reveal-scale metric-card min-w-0 border-l border-slate-200/80 pl-4 sm:pl-6">
               <dd id="statUsg" class="text-2xl sm:text-3xl font-bold text-teal-700 tracking-tight">৪ডি</dd>
               <dt class="mt-1 text-xs sm:text-sm font-medium text-slate-600 leading-snug" data-i18n="hero.stat.diag">আধুনিক প্যাথলজি ও 4D USG</dt>
             </div>
-            <div class="min-w-0 border-l border-slate-200/80 pl-4 sm:pl-6">
+            <div class="reveal-scale metric-card min-w-0 border-l border-slate-200/80 pl-4 sm:pl-6">
               <dd id="statEm" class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">২৪/৭</dd>
               <dt class="mt-1 text-xs sm:text-sm font-medium text-slate-600 leading-snug" data-i18n="hero.stat.emergency">২৪/৭ জরুরি সেবা</dt>
             </div>
@@ -218,27 +244,30 @@
         </div>
 
         <!-- Right: Cleanly Framed Hospital Building with Single Discreet Floating Card -->
-        <div class="lg:col-span-5">
-          <div class="relative mx-auto max-w-md lg:max-w-none">
-            <figure class="rounded-3xl overflow-hidden border border-slate-200 shadow-lg bg-slate-100 aspect-[4/4.6]">
+        <div class="lg:col-span-5 reveal-right">
+          <div data-tilt-card class="tilt-card group relative mx-auto max-w-md lg:max-w-none rounded-3xl transition-transform duration-300">
+            <figure class="img-shine rounded-3xl overflow-hidden border border-slate-200 shadow-lg bg-slate-100 aspect-[4/4.6]">
               <img src="assets/building.webp" width="1505" height="2000" fetchpriority="high" decoding="async"
-                   class="w-full h-full object-cover" alt="শিবগঞ্জের হাসপাতাল রোডে ডেলটা মেডিকেল সেন্টার এন্ড মা ও শিশু হাসপাতাল ভবন" data-i18n-alt="hero.imgAlt" />
+                   class="hero-ken-burns w-full h-full object-cover" alt="শিবগঞ্জের হাসপাতাল রোডে ডেলটা মেডিকেল সেন্টার এন্ড মা ও শিশু হাসপাতাল ভবন" data-i18n-alt="hero.imgAlt" />
             </figure>
 
-            <div class="absolute bottom-3.5 left-3.5 right-3.5 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-md px-4 py-3 flex items-center justify-between gap-3">
+            <div class="float-gentle absolute bottom-3.5 left-3.5 right-3.5 bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/90 shadow-lg px-4 py-3 flex items-center justify-between gap-3">
               <div class="flex items-center gap-3 min-w-0">
-                <span class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 grid place-items-center shrink-0">
+                <span class="icon-float w-10 h-10 rounded-xl bg-teal-50 text-teal-700 grid place-items-center shrink-0">
                   <svg class="icon w-5 h-5"><use href="#i-pin"/></svg>
                 </span>
                 <div class="min-w-0 leading-snug">
                   <p class="text-xs font-semibold text-teal-700 flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
                     <span class="truncate" data-i18n="hero.outdoorTime">প্রতিদিন সকাল ৯টা – রাত ৯টা</span>
                   </p>
                   <p class="text-xs sm:text-sm font-bold text-slate-900 truncate mt-0.5" data-i18n="info.loc.text">হাসপাতাল রোড, শিবগঞ্জ, চাঁপাইনবাবগঞ্জ</p>
                 </div>
               </div>
-              <a href="tel:+8801724363838" class="shrink-0 inline-flex items-center gap-1 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold text-xs px-3 py-2 transition whitespace-nowrap">
+              <a href="tel:+8801724363838" class="hover-ring shrink-0 inline-flex items-center gap-1 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold text-xs px-3 py-2 transition-all duration-200 active:scale-95 whitespace-nowrap">
                 <svg class="icon w-3.5 h-3.5"><use href="#i-phone"/></svg>
                 <span data-i18n="phone1">০১৭২৪-৩৬৩৮৩৮</span>
               </a>
@@ -251,7 +280,7 @@
     <!-- ============ LIVE CHAMBER QUEUE STRIP (Visible ONLY when a chamber is active) ============ -->
     <section id="liveQueueSection" aria-label="Live Chamber Queue" class="hidden bg-slate-50 pt-8 sm:pt-10 pb-2">
       <div class="mx-auto max-w-7xl px-4 sm:px-6">
-        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] p-4 sm:p-5">
+        <div class="reveal-scale bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-slate-100">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
@@ -260,7 +289,7 @@
               </span>
               <h2 class="text-sm sm:text-base font-bold text-slate-900 truncate" data-i18n="queue.title">বর্তমান চেম্বার সিরিয়াল (Live Queue)</h2>
             </div>
-            <button type="button" id="openQueueDrawerFromBar" class="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-teal-700 hover:text-teal-800 hover:underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer" data-i18n="queue.viewAll">সব দেখুন</button>
+            <button type="button" id="openQueueDrawerFromBar" class="hover-arrow-shift inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-teal-700 hover:text-teal-800 hover:underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer" data-i18n="queue.viewAll">সব দেখুন</button>
           </div>
           <div id="liveQueueGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
         </div>
@@ -270,17 +299,17 @@
     <!-- ============ 3. DOCTOR CHAMBER DIRECTORY ============ -->
     <section id="doctors" class="py-12 lg:py-20 bg-slate-50 scroll-mt-20">
       <div class="mx-auto max-w-7xl px-4 sm:px-6">
-        <header class="section-head">
+        <header class="section-head reveal-up">
           <p class="eyebrow" data-i18n="doc.eyebrow">বিশেষজ্ঞ চেম্বার</p>
           <h2 class="section-title" data-i18n="doc.title">ডাক্তারদের চেম্বার তালিকা</h2>
           <p class="section-lead" data-i18n="doc.lead">বিভাগ বা বার অনুযায়ী খুঁজুন, তারপর এক ট্যাপে সিরিয়াল দিন।</p>
         </header>
 
         <!-- Minimalist Category Filter Pills -->
-        <div id="specTabs" class="mt-7 flex flex-wrap gap-2" role="tablist" aria-label="Filter doctors by specialty"></div>
+        <div id="specTabs" class="reveal-up mt-7 flex flex-wrap gap-2" role="tablist" aria-label="Filter doctors by specialty"></div>
 
         <!-- Search & Visiting Day Filters -->
-        <div class="mt-4 bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] p-4 sm:p-5">
+        <div class="reveal-up mt-4 bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:shadow-md transition-shadow duration-300 p-4 sm:p-5">
           <div class="grid md:grid-cols-[1fr_auto] gap-3">
             <label class="relative block">
               <span class="sr-only" data-i18n="doc.searchLabel">ডাক্তার খুঁজুন</span>
@@ -324,7 +353,7 @@
     <!-- ============ 4. DIAGNOSTIC FACILITIES & CLINICAL DEPARTMENTS ============ -->
     <section id="services" class="py-14 lg:py-20 bg-white border-y border-slate-200/80 scroll-mt-20">
       <div class="mx-auto max-w-7xl px-4 sm:px-6">
-        <header class="section-head">
+        <header class="section-head reveal-up">
           <p class="eyebrow" data-i18n="svc.eyebrow">বিভাগ ও ডায়াগনস্টিক</p>
           <h2 class="section-title" data-i18n="svc.title">আমাদের সেবাসমূহ</h2>
           <p class="section-lead" data-i18n="svc.lead">মা ও শিশুর পূর্ণাঙ্গ চিকিৎসা থেকে আধুনিক পরীক্ষা-নিরীক্ষা — সবকিছু এক জায়গায়।</p>
@@ -332,7 +361,7 @@
 
         <!-- Diagnostic Photo Showcase (Equal Aspect 16:10 + Concise Service Tags) -->
         <div class="mt-10 grid md:grid-cols-3 gap-6">
-          <article class="flex flex-col h-full bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:border-teal-300 hover:shadow-md transition-all p-4">
+          <article class="flex flex-col h-full bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] p-4">
             <div class="aspect-[16/10] overflow-hidden rounded-2xl bg-slate-100 border border-slate-100">
               <img src="assets/ultrasound.webp" loading="lazy" decoding="async" width="2000" height="1500" class="w-full h-full object-cover" alt="৪ডি আল্ট্রাসনোগ্রাফি পরীক্ষা চলছে" data-i18n-alt="svc.imgUsg" />
             </div>
@@ -347,11 +376,11 @@
                 <span class="rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium px-2.5 py-0.5">কালার ডপলার</span>
                 <span class="rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium px-2.5 py-0.5">হোল অ্যাবডোমেন</span>
               </div>
-              <a href="#serial" data-serial-target="dept:usg" class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-teal-800 hover:underline underline-offset-4"><span data-i18n="svc.cta">সিরিয়াল দিন</span> →</a>
+              <a href="#serial" data-serial-target="dept:usg" class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:underline underline-offset-4"><span data-i18n="svc.cta">সিরিয়াল দিন</span> →</a>
             </div>
           </article>
 
-          <article class="flex flex-col h-full bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:border-teal-300 hover:shadow-md transition-all p-4">
+          <article class="flex flex-col h-full bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] p-4">
             <div class="aspect-[16/10] overflow-hidden rounded-2xl bg-slate-100 border border-slate-100">
               <img src="assets/laboratory.webp" loading="lazy" decoding="async" width="2000" height="1500" class="w-full h-full object-cover" alt="প্যাথলজি ল্যাবরেটরি" data-i18n-alt="svc.imgLab" />
             </div>
@@ -366,11 +395,11 @@
                 <span class="rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium px-2.5 py-0.5">হরমোন টেস্ট</span>
                 <span class="rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium px-2.5 py-0.5">দ্রুত রিপোর্ট</span>
               </div>
-              <a href="#serial" data-serial-target="dept:lab" class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-teal-800 hover:underline underline-offset-4"><span data-i18n="svc.cta">সিরিয়াল দিন</span> →</a>
+              <a href="#serial" data-serial-target="dept:lab" class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:underline underline-offset-4"><span data-i18n="svc.cta">সিরিয়াল দিন</span> →</a>
             </div>
           </article>
 
-          <article class="flex flex-col h-full bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:border-teal-300 hover:shadow-md transition-all p-4">
+          <article class="flex flex-col h-full bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] p-4">
             <div class="aspect-[16/10] overflow-hidden rounded-2xl bg-slate-100 border border-slate-100">
               <img src="assets/x-ray.webp" loading="lazy" decoding="async" width="1600" height="900" class="w-full h-full object-cover" alt="ডিজিটাল এক্স-রে রিপোর্টিং কক্ষ" data-i18n-alt="svc.imgXray" />
             </div>
@@ -384,30 +413,30 @@
                 <span class="rounded-full bg-teal-50 text-teal-800 text-[11px] font-semibold px-2.5 py-0.5">ডিজিটাল ইমেজিং</span>
                 <span class="rounded-full bg-slate-100 text-slate-600 text-[11px] font-medium px-2.5 py-0.5">চেস্ট ও অর্থো এক্স-রে</span>
               </div>
-              <a href="#serial" data-serial-target="dept:xray" class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-teal-800 hover:underline underline-offset-4"><span data-i18n="svc.cta">সিরিয়াল দিন</span> →</a>
+              <a href="#serial" data-serial-target="dept:xray" class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:underline underline-offset-4"><span data-i18n="svc.cta">সিরিয়াল দিন</span> →</a>
             </div>
           </article>
         </div>
 
         <!-- Core Clinical Departments -->
         <div class="mt-6 grid md:grid-cols-3 gap-5">
-          <article class="flex flex-col h-full bg-slate-50/70 rounded-2xl border border-slate-200/80 p-5">
+          <article class="flex flex-col h-full bg-slate-50/70 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.04)] p-5">
             <span class="w-11 h-11 rounded-xl bg-teal-50 border border-teal-100 text-teal-700 grid place-items-center"><svg class="icon w-5 h-5"><use href="#i-baby"/></svg></span>
             <h3 class="mt-4 text-lg font-bold text-slate-900" data-i18n="svc.mch.title">মা ও শিশু বিভাগ</h3>
             <p class="mt-1.5 text-sm text-slate-600 leading-relaxed" data-i18n="svc.mch.text">গর্ভবতী মা, নবজাতক ও শিশুর জন্য নিবেদিত সেবা — গাইনি ও শিশু বিশেষজ্ঞ একই হাসপাতালে।</p>
-            <a href="#serial" data-serial-target="dept:mch" class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-teal-800 hover:underline underline-offset-4"><span data-i18n="svc.cta">সিরিয়াল দিন</span> →</a>
+            <a href="#serial" data-serial-target="dept:mch" class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:underline underline-offset-4"><span data-i18n="svc.cta">সিরিয়াল দিন</span> →</a>
           </article>
-          <article class="flex flex-col h-full bg-slate-50/70 rounded-2xl border border-slate-200/80 p-5">
+          <article class="flex flex-col h-full bg-slate-50/70 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.04)] p-5">
             <span class="w-11 h-11 rounded-xl bg-teal-50 border border-teal-100 text-teal-700 grid place-items-center"><svg class="icon w-5 h-5"><use href="#i-heart"/></svg></span>
             <h3 class="mt-4 text-lg font-bold text-slate-900" data-i18n="svc.gynae.title">গাইনি ও প্রসূতি</h3>
             <p class="mt-1.5 text-sm text-slate-600 leading-relaxed" data-i18n="svc.gynae.text">গর্ভকালীন চেকআপ, প্রসূতি সেবা ও স্ত্রী রোগের চিকিৎসা; বন্ধ্যাত্ব বিষয়ে প্রশিক্ষণপ্রাপ্ত বিশেষজ্ঞ।</p>
-            <a href="#doctors" data-filter-spec="gynae" class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-teal-800 hover:underline underline-offset-4"><span data-i18n="nav.doctors">ডাক্তারবৃন্দ</span> →</a>
+            <a href="#doctors" data-filter-spec="gynae" class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:underline underline-offset-4"><span data-i18n="nav.doctors">ডাক্তারবৃন্দ</span> →</a>
           </article>
-          <article class="flex flex-col h-full bg-slate-50/70 rounded-2xl border border-slate-200/80 p-5">
+          <article class="flex flex-col h-full bg-slate-50/70 rounded-2xl border border-slate-200/80 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.04)] p-5">
             <span class="w-11 h-11 rounded-xl bg-teal-50 border border-teal-100 text-teal-700 grid place-items-center"><svg class="icon w-5 h-5"><use href="#i-steth"/></svg></span>
             <h3 class="mt-4 text-lg font-bold text-slate-900" data-i18n="svc.peds.title">শিশু রোগ</h3>
             <p class="mt-1.5 text-sm text-slate-600 leading-relaxed" data-i18n="svc.peds.text">নবজাতক, শিশু ও কিশোর রোগ বিশেষজ্ঞ এবং শিশু সার্জনের পরামর্শ।</p>
-            <a href="#doctors" data-filter-spec="pediatrics" class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-teal-800 hover:underline underline-offset-4"><span data-i18n="nav.doctors">ডাক্তারবৃন্দ</span> →</a>
+            <a href="#doctors" data-filter-spec="pediatrics" class="mt-auto pt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:underline underline-offset-4"><span data-i18n="nav.doctors">ডাক্তারবৃন্দ</span> →</a>
           </article>
         </div>
 
@@ -419,18 +448,18 @@
             </span>
             <div class="min-w-0">
               <span class="inline-flex items-center gap-1.5 rounded-full bg-red-50 border border-red-200 text-red-700 px-2.5 py-0.5 text-xs font-semibold">
-                <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-red-600 shrink-0" aria-hidden="true"></span>
                 <span data-i18n="svc.em.title">২৪/৭ জরুরি বিভাগ</span>
               </span>
               <p class="mt-1.5 text-sm text-slate-600 leading-relaxed" data-i18n="svc.em.text">দিন-রাত ২৪ ঘণ্টা জরুরি বিভাগ, আবাসিক মেডিকেল অফিসার সহ।</p>
             </div>
           </div>
           <div class="flex flex-wrap sm:flex-nowrap gap-2.5 shrink-0">
-            <a href="tel:+8801724363838" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-50 hover:bg-red-100/80 text-red-700 border border-red-200 font-semibold text-sm px-4 py-2.5 transition whitespace-nowrap">
+            <a href="tel:+8801724363838" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-red-50 text-red-700 border border-red-200 font-semibold text-sm px-4 py-2.5 whitespace-nowrap">
               <svg class="icon w-4 h-4"><use href="#i-phone"/></svg>
               <span data-i18n="phone1">০১৭২৪-৩৬৩৮৩৮</span>
             </a>
-            <a href="tel:+8801796797878" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-sm px-4 py-2.5 transition whitespace-nowrap">
+            <a href="tel:+8801796797878" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white text-slate-800 border border-slate-300 font-semibold text-sm px-4 py-2.5 whitespace-nowrap">
               <svg class="icon w-4 h-4 text-teal-700"><use href="#i-phone"/></svg>
               <span data-i18n="phone2">০১৭৯৬-৭৯৭৮৭৮</span>
             </a>
@@ -438,7 +467,7 @@
         </article>
 
         <!-- More specialties (from doctor data) -->
-        <div class="mt-8">
+        <div class="reveal-up mt-8">
           <h3 class="text-sm font-bold text-slate-700" data-i18n="svc.more">আরও বিশেষজ্ঞ চেম্বার</h3>
           <div id="moreSpecs" class="mt-3 flex flex-wrap gap-2"></div>
         </div>
@@ -448,7 +477,7 @@
     <!-- ============ 5. SIDE-BY-SIDE APPOINTMENT BOOKING & CHECK MY SERIAL ============ -->
     <section id="serial" class="py-14 lg:py-20 bg-slate-50 scroll-mt-20">
       <div class="mx-auto max-w-7xl px-4 sm:px-6">
-        <header class="section-head">
+        <header class="section-head reveal-up">
           <p class="eyebrow" data-i18n="form.eyebrow">অনলাইন ও হোয়াটসঅ্যাপ সিরিয়াল</p>
           <h2 class="section-title" data-i18n="form.title">অনলাইনে সিরিয়াল বুক করুন</h2>
           <p class="section-lead" data-i18n="form.lead">ফর্মটি পূরণ করে সিরিয়াল বুক করুন — আপনার তথ্য সরাসরি হাসপাতালের রিসেপশন সিস্টেমে জমা হবে। চাইলে এক ট্যাপে হোয়াটসঅ্যাপেও পাঠাতে পারবেন।</p>
@@ -456,10 +485,10 @@
 
         <div class="mt-9 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           <!-- Left Column (7 cols): Online Serial Booking Form -->
-          <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] p-6 sm:p-8 min-w-0">
+          <div class="reveal-left lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:shadow-lg transition-shadow duration-300 p-6 sm:p-8 min-w-0">
             <div class="flex items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-100">
               <div class="flex items-center gap-3 min-w-0">
-                <span class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 grid place-items-center shrink-0">
+                <span class="icon-float w-10 h-10 rounded-xl bg-teal-50 text-teal-700 grid place-items-center shrink-0">
                   <svg class="icon w-5 h-5"><use href="#i-cal"/></svg>
                 </span>
                 <div class="min-w-0">
@@ -467,7 +496,7 @@
                   <p class="text-xs sm:text-sm text-slate-500 mt-0.5" data-i18n="form.steps1">রোগীর তথ্য ও পছন্দের তারিখ দিন</p>
                 </div>
               </div>
-              <span class="hidden sm:inline-flex items-center rounded-full bg-teal-50 text-teal-800 px-3 py-1 text-xs font-semibold shrink-0">SL-XX</span>
+              <span class="hidden sm:inline-flex items-center rounded-full bg-teal-50 border border-teal-100 text-teal-800 px-3 py-1 text-xs font-semibold shrink-0 animate-pulse">SL-XX</span>
             </div>
 
             <form id="serialForm" novalidate>
@@ -502,11 +531,11 @@
                 </div>
 
                 <div class="grid gap-2.5 pt-1">
-                  <button id="serialSubmitBtn" type="submit" class="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-teal-700 hover:bg-teal-800 active:translate-y-px text-white font-semibold py-3.5 px-5 text-base shadow-sm transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                  <button id="serialSubmitBtn" type="submit" data-ripple class="btn-shimmer hover-wiggle inline-flex items-center justify-center gap-2 w-full rounded-xl bg-teal-700 hover:bg-teal-800 hover:-translate-y-0.5 hover:shadow-lg text-white font-semibold py-3.5 px-5 text-base shadow-sm transition-all duration-200 active:scale-[0.97] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
                     <svg class="icon w-5 h-5"><use href="#i-cal"/></svg>
                     <span id="serialSubmitText" data-i18n="form.submit">সিরিয়াল বুক করুন</span>
                   </button>
-                  <button id="serialWaBtn" type="button" class="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-emerald-50 hover:bg-emerald-100/80 text-emerald-800 border border-emerald-200 font-semibold py-3 px-4 text-sm sm:text-base transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                  <button id="serialWaBtn" type="button" data-ripple class="hover-wiggle inline-flex items-center justify-center gap-2 w-full rounded-xl bg-emerald-50 hover:bg-emerald-100/80 hover:-translate-y-0.5 text-emerald-800 border border-emerald-200 font-semibold py-3 px-4 text-sm sm:text-base transition-all duration-200 active:scale-[0.97] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
                     <svg class="icon w-4 h-4 text-emerald-600"><use href="#i-wa"/></svg>
                     <span data-i18n="form.waDirect">সরাসরি হোয়াটসঅ্যাপে সিরিয়াল পাঠান</span>
                   </button>
@@ -521,9 +550,9 @@
           <!-- Right Column (5 cols): Check My Serial Lookup + Clinic Address/Hotline Card -->
           <div class="lg:col-span-5 space-y-6 min-w-0">
             <!-- Check My Serial Lookup Card -->
-            <div id="serialLookupPanel" class="bg-white rounded-3xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] p-6 sm:p-8 scroll-mt-24 transition-shadow">
+            <div id="serialLookupPanel" class="reveal-right bg-white rounded-3xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] hover:shadow-lg p-6 sm:p-8 scroll-mt-24 transition-shadow duration-300">
               <div class="flex items-center gap-3 pb-4 mb-5 border-b border-slate-100">
-                <span class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 grid place-items-center shrink-0">
+                <span class="icon-float w-10 h-10 rounded-xl bg-teal-50 text-teal-700 grid place-items-center shrink-0">
                   <svg class="icon w-5 h-5"><use href="#i-search"/></svg>
                 </span>
                 <div class="min-w-0">
@@ -547,7 +576,7 @@
                   <p class="mt-1.5 text-xs text-slate-500" data-i18n="lookup.dateHint">খালি রাখলে আজ ও আসন্ন সব সিরিয়াল দেখাবে</p>
                 </div>
 
-                <button id="lookupSubmitBtn" type="submit" class="inline-flex items-center justify-center gap-2 w-full rounded-xl bg-teal-700 hover:bg-teal-800 active:translate-y-px text-white font-semibold py-3 px-4 text-base shadow-sm transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                <button id="lookupSubmitBtn" type="submit" data-ripple class="btn-shimmer hover-wiggle inline-flex items-center justify-center gap-2 w-full rounded-xl bg-teal-700 hover:bg-teal-800 hover:-translate-y-0.5 hover:shadow-lg text-white font-semibold py-3 px-4 text-base shadow-sm transition-all duration-200 active:scale-[0.97] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
                   <svg class="icon w-4 h-4"><use href="#i-search"/></svg>
                   <span id="lookupSubmitText" data-i18n="lookup.submit">আমার সিরিয়াল খুঁজুন</span>
                 </button>
@@ -557,21 +586,24 @@
             </div>
 
             <!-- Clinic Address & Hotline Support Card -->
-            <div class="bg-white rounded-3xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] p-6 space-y-4">
+            <div class="reveal-right bg-white rounded-3xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] p-6 space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <p class="text-sm font-bold text-slate-900" data-i18n="form.callBox">রিসেপশন হটলাইন</p>
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-red-50 text-red-700 border border-red-200 px-2.5 py-0.5 text-xs font-semibold">
-                  <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
+                <span class="hotline-pulse inline-flex items-center gap-1.5 rounded-full bg-red-50 text-red-700 border border-red-200 px-2.5 py-0.5 text-xs font-semibold">
+                  <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-80"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-red-600"></span>
+                  </span>
                   <span data-i18n="top.emergency">২৪ ঘণ্টা জরুরি সেবা</span>
                 </span>
               </div>
 
               <div class="grid grid-cols-2 gap-2.5">
-                <a href="tel:+8801724363838" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-200 text-slate-900 hover:text-teal-800 font-semibold text-sm py-2.5 px-3 transition">
+                <a href="tel:+8801724363838" class="hover-ring inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-200 hover:-translate-y-0.5 text-slate-900 hover:text-teal-800 font-semibold text-sm py-2.5 px-3 transition-all duration-200 active:scale-[0.97]">
                   <svg class="icon w-4 h-4 text-teal-700"><use href="#i-phone"/></svg>
                   <span data-i18n="phone1">০১৭২৪-৩৬৩৮৩৮</span>
                 </a>
-                <a href="tel:+8801796797878" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-200 text-slate-900 hover:text-teal-800 font-semibold text-sm py-2.5 px-3 transition">
+                <a href="tel:+8801796797878" class="hover-ring inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-200 hover:-translate-y-0.5 text-slate-900 hover:text-teal-800 font-semibold text-sm py-2.5 px-3 transition-all duration-200 active:scale-[0.97]">
                   <svg class="icon w-4 h-4 text-teal-700"><use href="#i-phone"/></svg>
                   <span data-i18n="phone2">০১৭৯৬-৭৯৭৮৭৮</span>
                 </a>
@@ -595,12 +627,13 @@
   </main>
 
   <!-- ============ 6. DEEP SLATE LOCATION & CONTACT FOOTER ============ -->
-  <footer id="contact" class="bg-slate-900 text-slate-300 scroll-mt-20">
+  <footer id="contact" class="relative bg-slate-900 text-slate-300 scroll-mt-20">
+    <div class="gradient-divider h-1 w-full" aria-hidden="true"></div>
     <div class="mx-auto max-w-7xl px-4 sm:px-6 py-14 lg:py-20">
       <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        <div class="lg:col-span-5 space-y-6">
+        <div class="reveal-left lg:col-span-5 space-y-6">
           <div class="flex items-start gap-3.5">
-            <img src="assets/logo.jpg" alt="" width="52" height="52" loading="lazy" decoding="async" class="w-12 h-12 rounded-full ring-2 ring-slate-700 shrink-0" />
+            <img src="assets/logo.jpg" alt="" width="52" height="52" loading="lazy" decoding="async" class="logo-breathe w-12 h-12 rounded-full ring-2 ring-slate-700 shrink-0" />
             <div>
               <p class="font-bold text-white text-lg leading-snug" data-i18n="brand.full">ডেলটা মেডিকেল সেন্টার এন্ড মা ও শিশু হাসপাতাল</p>
               <p class="text-sm text-slate-400 mt-0.5" data-i18n="hero.tagline">আস্থার সাথে, স্বাস্থ্যসেবায় আপনার পাশে</p>
@@ -614,7 +647,7 @@
                 <span data-i18n="contact.address">ঠিকানা</span>
               </h3>
               <p class="text-slate-200 leading-relaxed" data-i18n="contact.addressText">ওয়াটার সাপ্লাই মোড়, হাসপাতাল রোড, শিবগঞ্জ, চাঁপাইনবাবগঞ্জ, বাংলাদেশ</p>
-              <a href="https://www.google.com/maps/search/?api=1&query=Hospital%20Road%2C%20Shibganj%2C%20Chapainawabganj%2C%20Bangladesh" target="_blank" rel="noopener" class="mt-2 inline-flex items-center gap-1.5 text-teal-400 hover:text-teal-300 font-semibold text-xs sm:text-sm hover:underline underline-offset-4">
+              <a href="https://www.google.com/maps/search/?api=1&query=Hospital%20Road%2C%20Shibganj%2C%20Chapainawabganj%2C%20Bangladesh" target="_blank" rel="noopener" class="hover-wiggle mt-2 inline-flex items-center gap-1.5 text-teal-400 hover:text-teal-300 font-semibold text-xs sm:text-sm hover:underline underline-offset-4">
                 <svg class="icon w-4 h-4"><use href="#i-nav"/></svg>
                 <span data-i18n="contact.directions">গুগল ম্যাপে দিকনির্দেশনা</span>
               </a>
@@ -626,11 +659,11 @@
                 <span data-i18n="contact.hotlines">সিরিয়াল ও জরুরি হটলাইন</span>
               </h3>
               <div class="grid grid-cols-2 gap-2.5">
-                <a href="tel:+8801724363838" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-semibold py-2.5 px-3 text-sm transition">
+                <a href="tel:+8801724363838" data-ripple class="btn-shimmer hover-ring inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal-700 hover:bg-teal-600 hover:-translate-y-0.5 text-white font-semibold py-2.5 px-3 text-sm transition-all duration-200 active:scale-[0.97]">
                   <svg class="icon w-4 h-4"><use href="#i-phone"/></svg>
                   <span data-i18n="phone1">০১৭২৪-৩৬৩৮৩৮</span>
                 </a>
-                <a href="tel:+8801796797878" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-700/80 hover:bg-slate-700 text-white font-semibold py-2.5 px-3 text-sm transition">
+                <a href="tel:+8801796797878" class="hover-ring inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-700/80 hover:bg-slate-700 hover:-translate-y-0.5 text-white font-semibold py-2.5 px-3 text-sm transition-all duration-200 active:scale-[0.97]">
                   <svg class="icon w-4 h-4"><use href="#i-phone"/></svg>
                   <span data-i18n="phone2">০১৭৯৬-৭৯৭৮৭৮</span>
                 </a>
@@ -650,13 +683,13 @@
             </div>
           </div>
 
-          <a href="https://www.facebook.com/Delta.medical.center.shibganj" target="_blank" rel="noopener" class="inline-flex items-center gap-2.5 text-sm text-slate-200 hover:text-white font-semibold transition">
-            <span class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 grid place-items-center text-teal-400"><svg class="icon w-4 h-4"><use href="#i-fb"/></svg></span>
+          <a href="https://www.facebook.com/Delta.medical.center.shibganj" target="_blank" rel="noopener" class="group hover-wiggle inline-flex items-center gap-2.5 text-sm text-slate-200 hover:text-white font-semibold transition-colors">
+            <span class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 group-hover:border-teal-500/60 group-hover:bg-teal-900/40 grid place-items-center text-teal-400 transition-all duration-200"><svg class="icon w-4 h-4"><use href="#i-fb"/></svg></span>
             <span data-i18n="contact.fb">ফেসবুকে আমাদের অনুসরণ করুন</span>
           </a>
         </div>
 
-        <div class="lg:col-span-7 rounded-2xl overflow-hidden bg-slate-800 border border-slate-800 min-h-[300px] lg:min-h-[420px]">
+        <div class="reveal-right lg:col-span-7 rounded-2xl overflow-hidden bg-slate-800 border border-slate-800 min-h-[300px] lg:min-h-[420px]">
           <iframe
             class="w-full h-full min-h-[300px] lg:min-h-[420px] border-0"
             src="https://maps.google.com/maps?q=Hospital%20Road%2C%20Shibganj%2C%20Chapainawabganj%2C%20Bangladesh&z=16&output=embed"
@@ -671,7 +704,7 @@
         <p>© <span id="year">2026</span> <span data-i18n="brand.full">ডেলটা মেডিকেল সেন্টার এন্ড মা ও শিশু হাসপাতাল</span>. <span data-i18n="footer.rights">সর্বস্বত্ব সংরক্ষিত।</span></p>
         <div class="flex items-center gap-5">
           <a href="admin.html" class="text-slate-400 hover:text-teal-400 underline-offset-4 hover:underline transition" data-i18n="footer.admin">স্টাফ / অ্যাডমিন লগইন</a>
-          <a href="#home" class="inline-flex items-center gap-1 hover:text-white transition"><svg class="icon w-4 h-4"><use href="#i-up"/></svg><span data-i18n="footer.top">উপরে যান</span></a>
+          <a href="#home" class="back-top-link inline-flex items-center gap-1 hover:text-white transition"><svg class="icon w-4 h-4"><use href="#i-up"/></svg><span data-i18n="footer.top">উপরে যান</span></a>
         </div>
       </div>
     </div>
@@ -791,10 +824,10 @@
 
       <!-- Action Buttons -->
       <div class="no-print mt-5 pt-4 border-t border-slate-100 grid gap-2.5">
-        <button type="button" id="slipPrintBtn" class="inline-flex items-center justify-center w-full rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold py-3 text-sm sm:text-base transition cursor-pointer">
+        <button type="button" id="slipPrintBtn" data-ripple class="btn-shimmer inline-flex items-center justify-center w-full rounded-xl bg-teal-700 hover:bg-teal-800 hover:-translate-y-0.5 text-white font-semibold py-3 text-sm sm:text-base transition-all duration-200 active:scale-[0.97] cursor-pointer">
           <span>🖨️ প্রিন্ট / সেভ স্লিপ</span>
         </button>
-        <a id="slipWaBtn" href="https://wa.me/8801724363838" target="_blank" rel="noopener" class="inline-flex items-center justify-center w-full rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold py-3 text-sm sm:text-base transition">
+        <a id="slipWaBtn" href="https://wa.me/8801724363838" target="_blank" rel="noopener" class="hover-wiggle inline-flex items-center justify-center w-full rounded-xl bg-emerald-50 hover:bg-emerald-100 hover:-translate-y-0.5 text-emerald-800 border border-emerald-200 font-semibold py-3 text-sm sm:text-base transition-all duration-200 active:scale-[0.97]">
           <span>📲 WhatsApp-এ স্লিপ পাঠান</span>
         </a>
         <button type="button" id="slipDoneBtn" class="inline-flex items-center justify-center w-full rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-2.5 text-sm transition cursor-pointer" data-i18n="lb.close">বন্ধ করুন</button>

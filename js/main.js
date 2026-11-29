@@ -42,10 +42,254 @@
   var lastQueueSyncAt = 0;
   var isRefreshingQueue = false;
   var queuePollTimer = null;
+  var poppingQueueDocIds = {};
+  var poppingQueueTimers = {};
+  var revealObserver = null;
+  var reducedMotionQuery =
+    typeof window.matchMedia === "function"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
 
   // Live doctor list (starts with fallback hardcoded list, replaced on load if Supabase `doctors` has rows)
   var activeDoctors = Array.isArray(window.DOCTORS) ? window.DOCTORS.slice() : [];
   var activeSpecialties = Object.assign({}, window.SPECIALTIES || {});
+
+  var REVEAL_SELECTOR = ".reveal-up, .reveal-left, .reveal-right, .reveal-scale";
+  var REVEAL_PENDING_SELECTOR = ".reveal-up:not(.is-visible), .reveal-left:not(.is-visible), .reveal-right:not(.is-visible), .reveal-scale:not(.is-visible)";
+  var lastAnimatedDoctorCount = 0;
+
+  function prefersReducedMotion() {
+    return !!(reducedMotionQuery && reducedMotionQuery.matches);
+  }
+
+  function hasRevealClass(el) {
+    if (!el || !el.classList) return false;
+    return (
+      el.classList.contains("reveal-up") ||
+      el.classList.contains("reveal-left") ||
+      el.classList.contains("reveal-right") ||
+      el.classList.contains("reveal-scale")
+    );
+  }
+
+  function markQueueDocPopping(docId) {
+    var key = String(docId);
+    poppingQueueDocIds[key] = true;
+    if (poppingQueueTimers[key]) {
+      clearTimeout(poppingQueueTimers[key]);
+    }
+    poppingQueueTimers[key] = setTimeout(function () {
+      delete poppingQueueDocIds[key];
+      delete poppingQueueTimers[key];
+    }, 450);
+  }
+
+  function revealElementNow(el, delayMs) {
+    if (!el || el.classList.contains("is-visible")) return;
+    if (prefersReducedMotion()) {
+      el.style.transitionDelay = "";
+      el.classList.add("is-visible", "is-revealed");
+      return;
+    }
+    var ms = delayMs > 0 ? delayMs : 0;
+    if (ms) el.style.transitionDelay = ms + "ms";
+    el.classList.add("is-visible");
+    setTimeout(function () {
+      el.style.transitionDelay = "";
+      el.classList.add("is-revealed");
+    }, ms + 620);
+  }
+
+  function ensureRevealObserver() {
+    if (revealObserver || !("IntersectionObserver" in window)) return revealObserver;
+    revealObserver = new IntersectionObserver(
+      function (entries) {
+        var visibleEntries = entries.filter(function (entry) {
+          return entry.isIntersecting;
+        });
+        visibleEntries.forEach(function (entry, batchIdx) {
+          var target = entry.target;
+          revealObserver.unobserve(target);
+          revealElementNow(target, Math.min(batchIdx, 6) * 50);
+        });
+      },
+      { threshold: 0.08 }
+    );
+    return revealObserver;
+  }
+
+  function observeRevealElements(root, useFallbackTimeout) {
+    var scope = root || document;
+    var nodes = [];
+    if (scope !== document && hasRevealClass(scope) && !scope.classList.contains("is-visible")) {
+      nodes.push(scope);
+    }
+    if (scope.querySelectorAll) {
+      Array.prototype.forEach.call(scope.querySelectorAll(REVEAL_PENDING_SELECTOR), function (el) {
+        nodes.push(el);
+      });
+    }
+    if (!nodes.length) return;
+
+    if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
+      nodes.forEach(function (el) {
+        revealElementNow(el, 0);
+      });
+      return;
+    }
+
+    var obs = ensureRevealObserver();
+    nodes.forEach(function (el) {
+      if (obs) obs.observe(el);
+    });
+
+    // Guaranteed fallback for dynamically loaded Supabase doctors & filter switches
+    if (useFallbackTimeout) {
+      setTimeout(function () {
+        nodes.forEach(function (el, idx) {
+          if (el && el.isConnected && !el.classList.contains("is-visible")) {
+            if (obs) obs.unobserve(el);
+            revealElementNow(el, Math.min(idx % 3, 2) * 50);
+          }
+        });
+      }, 600);
+    }
+  }
+
+  /* ------------ Scroll Progress Bar, 3D Spotlight Tilt, Click Ripple & Celebration ------------ */
+  function initScrollProgressBar() {
+    var bar = $("scrollProgress");
+    if (!bar) return;
+    var ticking = false;
+    function updateBar() {
+      ticking = false;
+      var docEl = document.documentElement;
+      var maxScroll = Math.max(1, (docEl.scrollHeight || 0) - (window.innerHeight || 0));
+      var ratio = Math.min(1, Math.max(0, (window.scrollY || window.pageYOffset || 0) / maxScroll));
+      bar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+    }
+    function requestUpdate() {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateBar);
+      }
+    }
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate, { passive: true });
+    updateBar();
+  }
+
+  function initInteractiveTiltCards() {
+    var canHover =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!canHover || prefersReducedMotion()) return;
+
+    var activeTiltCard = null;
+
+    document.addEventListener("pointermove", function (e) {
+      var card = e.target && e.target.closest ? e.target.closest("[data-tilt-card]") : null;
+      if (activeTiltCard && activeTiltCard !== card) {
+        activeTiltCard.style.transform = "";
+        activeTiltCard = null;
+      }
+      if (!card || (hasRevealClass(card) && !card.classList.contains("is-revealed"))) return;
+      activeTiltCard = card;
+      var rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var px = (e.clientX - rect.left) / rect.width;
+      var py = (e.clientY - rect.top) / rect.height;
+      var rotY = (px - 0.5) * 6;
+      var rotX = (0.5 - py) * 5;
+      card.style.transform =
+        "perspective(950px) rotateX(" + rotX.toFixed(2) + "deg) rotateY(" + rotY.toFixed(2) + "deg) translateY(-5px)";
+    }, { passive: true });
+
+    document.addEventListener("pointerleave", function () {
+      if (activeTiltCard) {
+        activeTiltCard.style.transform = "";
+        activeTiltCard = null;
+      }
+    }, true);
+  }
+
+  function initButtonRipples() {
+    document.addEventListener("click", function (e) {
+      if (prefersReducedMotion()) return;
+      var btn = e.target && e.target.closest ? e.target.closest("[data-ripple]") : null;
+      if (!btn || btn.disabled) return;
+      var rect = btn.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var size = Math.max(rect.width, rect.height) * 0.6;
+      var wave = document.createElement("span");
+      wave.className = "ripple-wave";
+      wave.style.width = size + "px";
+      wave.style.height = size + "px";
+      wave.style.left = (e.clientX - rect.left - size / 2) + "px";
+      wave.style.top = (e.clientY - rect.top - size / 2) + "px";
+      btn.appendChild(wave);
+      setTimeout(function () {
+        if (wave.parentNode) wave.parentNode.removeChild(wave);
+      }, 560);
+    });
+  }
+
+  function animateDoctorCountUp(targetNum) {
+    var statDocs = $("statDoctors");
+    if (!statDocs) return;
+    var finalNum = Math.max(0, Number(targetNum) || 0);
+    if (prefersReducedMotion() || finalNum <= 0 || lastAnimatedDoctorCount === finalNum) {
+      statDocs.textContent = I18N.num(finalNum) + "+";
+      return;
+    }
+    lastAnimatedDoctorCount = finalNum;
+    var startTime = null;
+    var duration = 820;
+    function step(ts) {
+      if (!startTime) startTime = ts;
+      var progress = Math.min(1, (ts - startTime) / duration);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      var current = Math.max(1, Math.round(finalNum * eased));
+      statDocs.textContent = I18N.num(current) + "+";
+      if (progress < 1) {
+        window.requestAnimationFrame(step);
+      } else {
+        statDocs.textContent = I18N.num(finalNum) + "+";
+      }
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  function triggerCelebrationSparkles() {
+    if (prefersReducedMotion()) return;
+    var colors = ["#0f766e", "#14b8a6", "#10b981", "#34d399", "#0ea5e9", "#fbbf24"];
+    var originX = (window.innerWidth || 360) / 2;
+    var originY = Math.min(220, (window.innerHeight || 640) * 0.28);
+    var count = 24;
+    for (var i = 0; i < count; i++) {
+      var dot = document.createElement("span");
+      dot.className = "confetti-sparkle";
+      var angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+      var dist = 75 + Math.random() * 145;
+      var dx = Math.cos(angle) * dist;
+      var dy = Math.sin(angle) * dist - 45;
+      var rot = (Math.random() > 0.5 ? 1 : -1) * (160 + Math.random() * 240);
+      var dur = Math.round(780 + Math.random() * 420);
+      dot.style.left = originX + "px";
+      dot.style.top = originY + "px";
+      dot.style.backgroundColor = colors[i % colors.length];
+      dot.style.setProperty("--c-dx", dx.toFixed(1) + "px");
+      dot.style.setProperty("--c-dy", dy.toFixed(1) + "px");
+      dot.style.setProperty("--c-rot", rot.toFixed(0) + "deg");
+      dot.style.setProperty("--c-dur", dur + "ms");
+      document.body.appendChild(dot);
+      (function (el, ms) {
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, ms + 80);
+      })(dot, dur);
+    }
+  }
 
   function $(id) {
     return document.getElementById(id);
@@ -322,30 +566,32 @@
     if (section && grid) {
       if (runningDocs.length > 0) {
         section.classList.remove("hidden");
-        grid.innerHTML = runningDocs.map(function (doc) {
+        grid.innerHTML = runningDocs.map(function (doc, qIdx) {
           var docName = doc.name[lang] || doc.name.bn || doc.name.en;
           var slCode = formatSerialCode(doc.current_serial);
+          var isPopping = !!poppingQueueDocIds[String(doc.id)];
           var specSub = (doc.specialtyLabel && (doc.specialtyLabel[lang] || doc.specialtyLabel.bn || doc.specialtyLabel.en))
             || (doc.focus && (doc.focus[lang] || doc.focus.bn)) || "";
           var metaText = doc.room_no
             ? I18N.t("doc.room") + ": " + doc.room_no
             : specSub;
           return (
-            '<button type="button" data-book-doc="' + escapeHtml(doc.id) + '" ' +
-                    'class="group flex items-center justify-between gap-2.5 rounded-xl bg-slate-50/70 hover:bg-teal-50/70 border border-slate-200/80 hover:border-teal-300 px-3.5 py-2.5 text-left transition cursor-pointer min-w-0">' +
+            '<button type="button" data-book-doc="' + escapeHtml(doc.id) + '" style="animation-delay:' + (Math.min(qIdx, 6) * 55) + 'ms" ' +
+                    'class="status-pop-in flex items-center justify-between gap-2.5 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:-translate-y-1 hover:shadow-md px-3.5 py-2.5 text-left transition-transform duration-200 active:scale-[0.97] cursor-pointer min-w-0">' +
               '<div class="min-w-0 flex-1">' +
                 '<p class="font-bold text-slate-900 text-xs sm:text-sm leading-snug truncate">' + escapeHtml(docName) + "</p>" +
                 '<p class="text-[11px] text-slate-500 truncate mt-0.5 flex items-center gap-1.5">' +
-                  '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>' +
+                  '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" aria-hidden="true"></span>' +
                   '<span class="truncate">' + escapeHtml(metaText || I18N.t("queue.shortLabel")) + "</span>" +
                 "</p>" +
               "</div>" +
-              '<span class="rounded-full bg-teal-700 group-hover:bg-teal-800 text-white font-bold px-2.5 py-1 text-xs tracking-wide shrink-0 whitespace-nowrap">' +
+              '<span class="rounded-full bg-teal-700 text-white font-bold px-2.5 py-1 text-xs tracking-wide shrink-0 whitespace-nowrap' + (isPopping ? " serial-pop" : "") + '">' +
                 escapeHtml(slCode) +
               "</span>" +
             "</button>"
           );
         }).join("");
+        observeRevealElements(section, true);
       } else {
         section.classList.add("hidden");
         grid.innerHTML = "";
@@ -367,8 +613,9 @@
           fabBtn.classList.add("live-fab--live");
         }
         if (runningDocs.length === 1) {
+          var singlePop = poppingQueueDocIds[String(runningDocs[0].id)] ? " serial-pop" : "";
           fabLabel.innerHTML =
-            '<span class="text-white">চলমান</span> <span class="rounded-full bg-emerald-400 text-emerald-950 font-extrabold px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] leading-none">' +
+            '<span class="text-white">চলমান</span> <span class="inline-block rounded-full bg-emerald-400 text-emerald-950 font-extrabold px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] leading-none' + singlePop + '">' +
             escapeHtml(formatSerialCode(runningDocs[0].current_serial)) +
             "</span>";
         } else {
@@ -398,9 +645,10 @@
           || (doc.focus && (doc.focus[lang] || doc.focus.bn)) || "";
         var isRunning = isDoctorQueueRunningToday(doc);
         var slCode = formatSerialCode(doc.current_serial);
+        var isPopping = !!poppingQueueDocIds[String(doc.id)];
 
         var badgeHtml = isRunning
-          ? '<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap">' +
+          ? '<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap' + (isPopping ? " serial-pop" : "") + '">' +
               '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>' +
               "<span>চলমান সিরিয়াল: " + escapeHtml(slCode) + "</span>" +
             "</span>"
@@ -486,12 +734,16 @@
         });
 
         var changed = false;
+        var today = todayLocalIso();
         activeDoctors.forEach(function (doc) {
           var fresh = byId[String(doc.id)];
           if (!fresh) return;
           var nextSerial = fresh.current_serial != null ? Number(fresh.current_serial) : 0;
           var nextDate = fresh.queue_updated_date ? String(fresh.queue_updated_date).slice(0, 10) : "";
           if (doc.current_serial !== nextSerial || doc.queue_updated_date !== nextDate) {
+            if (nextDate === today && nextSerial > 0 && nextSerial !== Number(doc.current_serial || 0)) {
+              markQueueDocPopping(doc.id);
+            }
             doc.current_serial = nextSerial;
             doc.queue_updated_date = nextDate;
             changed = true;
@@ -500,7 +752,7 @@
 
         if (changed) {
           renderLiveQueueTicker();
-          renderDoctors();
+          renderDoctors({ skipReveal: true });
           if (lastLookupState && lastLookupState.type === "results") {
             renderLookupResults();
           }
@@ -605,9 +857,9 @@
     var tabs = $("specTabs");
     if (tabs) {
       var activePillCls =
-        "rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition cursor-pointer bg-teal-700 text-white border border-teal-700 shadow-sm";
+        "chip-pop rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer bg-teal-700 text-white border border-teal-700 shadow-sm";
       var idlePillCls =
-        "rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium transition cursor-pointer bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900";
+        "rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer bg-white text-slate-600 border border-slate-200 hover:bg-teal-50/50 hover:border-teal-200 hover:text-teal-900";
 
       var tabItems = [{ key: "all", label: I18N.t("doc.allSpecialties") }];
       specKeys.forEach(function (key) {
@@ -644,7 +896,7 @@
       more.innerHTML = specKeys.map(function (key) {
         return (
           '<a href="#doctors" data-filter-spec="' + escapeHtml(key) + '" ' +
-          'class="chip">' + escapeHtml(specs[key][lang] || specs[key].en || specs[key].bn) + " →</a>"
+          'class="chip hover-arrow-shift hover:-translate-y-0.5 active:scale-95"><span>' + escapeHtml(specs[key][lang] || specs[key].en || specs[key].bn) + '</span> <span class="arrow-glyph">→</span></a>'
         );
       }).join("");
     }
@@ -675,7 +927,7 @@
       return (
         '<button type="button" role="radio" aria-checked="' + (active ? "true" : "false") + '" ' +
         'data-day-chip="' + escapeHtml(item.key) + '" ' +
-        'class="chip' + (active ? " is-active" : "") + '">' +
+        'class="chip hover:-translate-y-0.5 active:scale-95' + (active ? " is-active chip-pop" : "") + '">' +
         "<span>" + escapeHtml(item.label) + "</span>" +
         todayBadge +
         "</button>"
@@ -716,7 +968,9 @@
     });
   }
 
-  function renderDoctors() {
+  function renderDoctors(opts) {
+    var options = opts || {};
+    var skipReveal = !!options.skipReveal;
     var grid = $("docGrid");
     var empty = $("docEmpty");
     var countEl = $("docCount");
@@ -806,13 +1060,13 @@
 
       var liveDocPill = isDoctorQueueRunningToday(doc)
         ? '<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap">' +
-            '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>' +
+            '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>' +
             "<span>" + escapeHtml(formatSerialCode(doc.current_serial)) + "</span>" +
           "</span>"
         : "";
 
       return (
-        '<article class="flex flex-col h-full bg-white rounded-2xl border border-slate-200/90 hover:border-teal-300 hover:shadow-md shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] transition-all p-5">' +
+        '<article class="flex flex-col h-full bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] p-5">' +
           // Top row: Portrait beside Doctor Name & Specialty Badge
           '<div class="flex items-start gap-3.5">' +
             avatarHtml +
@@ -842,7 +1096,7 @@
 
           // Bottom: Full-width Clinical Teal Book Serial Button
           '<div class="mt-auto pt-4">' +
-            '<button type="button" data-book-doc="' + escapeHtml(doc.id) + '" class="w-full inline-flex items-center justify-center gap-2 bg-teal-700 hover:bg-teal-800 active:translate-y-px text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow-sm transition cursor-pointer">' +
+            '<button type="button" data-book-doc="' + escapeHtml(doc.id) + '" class="w-full inline-flex items-center justify-center gap-2 bg-teal-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm shadow-sm cursor-pointer">' +
               '<svg class="icon w-4 h-4"><use href="#i-cal"/></svg>' +
               "<span>" + escapeHtml(I18N.t("doc.serial")) + "</span>" +
             "</button>" +
@@ -951,8 +1205,7 @@
   /* ------------ Update Localized Numbers & Quick WA Links ------------ */
   function updateLocalizedStatsAndLinks() {
     var docsCount = activeDoctors.length;
-    var statDocs = $("statDoctors");
-    if (statDocs) statDocs.textContent = I18N.num(docsCount) + "+";
+    animateDoctorCountUp(docsCount);
 
     var statEm = $("statEm");
     var badge247 = $("badge247");
@@ -1067,9 +1320,15 @@
 
   function setFieldError(inputEl, errEl, hasError) {
     if (!inputEl || !errEl) return;
-    inputEl.classList.toggle("is-invalid", hasError);
-    if (hasError) errEl.removeAttribute("hidden");
-    else errEl.setAttribute("hidden", "");
+    if (hasError) {
+      inputEl.classList.remove("is-invalid");
+      void inputEl.offsetWidth;
+      inputEl.classList.add("is-invalid");
+      errEl.removeAttribute("hidden");
+    } else {
+      inputEl.classList.remove("is-invalid");
+      errEl.setAttribute("hidden", "");
+    }
   }
 
   function resolveBookingTarget(targetVal) {
@@ -1206,8 +1465,8 @@
         ? '<span class="inline-block rounded-lg bg-brand-700 text-white text-xs font-extrabold px-2.5 py-0.5 mr-2">' + escapeHtml(booking.serial_code) + "</span>"
         : "";
       statusEl.className = isDup
-        ? "rounded-2xl border border-brand-200 bg-brand-50/90 p-4 text-brand-950 shadow-sm"
-        : "rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-emerald-950 shadow-sm";
+        ? "status-pop-in rounded-2xl border border-brand-200 bg-brand-50/90 p-4 text-brand-950 shadow-sm"
+        : "status-pop-in rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-emerald-950 shadow-sm";
       var iconWrapCls = isDup
         ? "w-8 h-8 rounded-full bg-brand-600 text-white grid place-items-center shrink-0 mt-0.5"
         : "w-8 h-8 rounded-full bg-emerald-600 text-white grid place-items-center shrink-0 mt-0.5";
@@ -1237,7 +1496,7 @@
             "</p>" +
             '<div class="mt-3.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">' +
               (booking.serial_code
-                ? '<button type="button" data-open-slip class="btn btn-brand justify-center text-sm py-2.5">' +
+                ? '<button type="button" data-ripple data-open-slip class="btn btn-brand btn-shimmer justify-center text-sm py-2.5 transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.97]">' +
                     "<span>🎟️ " + escapeHtml(I18N.t("form.viewSlip")) + "</span>" +
                   "</button>"
                 : "") +
@@ -1458,6 +1717,7 @@
           if (nameInput) nameInput.value = "";
           if (phoneInput) phoneInput.value = "";
           openSerialSlipModal(booking);
+          triggerCelebrationSparkles();
         }
         renderFormStatus();
       })
@@ -1601,11 +1861,12 @@
         if (apptDate === today) {
           if (isRunningToday && row.serial_no) {
             var mySerialNum = Number(row.serial_no);
+            var lookupPopCls = liveDoc && poppingQueueDocIds[String(liveDoc.id)] ? " serial-pop" : "";
             if (mySerialNum > curSerial) {
               var ahead = mySerialNum - curSerial;
               queueBannerHtml =
                 '<div class="mt-3 rounded-xl bg-emerald-50/90 border border-emerald-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">' +
-                  '<span class="inline-flex items-center gap-1.5 font-bold text-emerald-800">' +
+                  '<span class="inline-flex items-center gap-1.5 font-bold text-emerald-800' + lookupPopCls + '">' +
                     '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>' +
                     "<span>" + escapeHtml(I18N.t("lookup.nowServing", { serial: formatSerialCode(curSerial) })) + "</span>" +
                   "</span>" +
@@ -1615,7 +1876,7 @@
                 "</div>";
             } else if (mySerialNum === curSerial) {
               queueBannerHtml =
-                '<div class="mt-3 rounded-xl bg-emerald-600 text-white px-3 py-2 flex items-center gap-2 text-xs font-extrabold shadow-sm">' +
+                '<div class="mt-3 rounded-xl bg-emerald-600 text-white px-3 py-2 flex items-center gap-2 text-xs font-extrabold shadow-sm' + lookupPopCls + '">' +
                   '<span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">' +
                     '<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>' +
                     '<span class="relative inline-flex rounded-full h-2 w-2 bg-white"></span>' +
@@ -1643,7 +1904,7 @@
       }
 
       return (
-        '<article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">' +
+        '<article style="animation-delay:' + (Math.min(idx, 5) * 65) + 'ms" class="status-pop-in rounded-2xl border border-slate-200 hover:-translate-y-0.5 hover:shadow-md bg-white p-4 shadow-sm transition-transform duration-200">' +
           '<div class="flex items-start justify-between gap-2.5">' +
             '<div class="min-w-0 flex-1">' +
               '<div class="flex flex-wrap items-center gap-1.5">' +
@@ -1674,7 +1935,7 @@
 
           (statusKey !== "Cancelled"
             ? '<div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-end">' +
-                '<button type="button" data-lookup-slip-idx="' + idx + '" class="inline-flex items-center gap-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-800 font-bold text-xs px-3 py-2 transition cursor-pointer">' +
+                '<button type="button" data-ripple data-lookup-slip-idx="' + idx + '" class="btn-shimmer inline-flex items-center gap-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-800 font-bold text-xs px-3 py-2 transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer">' +
                   "<span>🎟️ " + escapeHtml(I18N.t("lookup.viewSlip")) + "</span>" +
                 "</button>" +
               "</div>"
@@ -1726,12 +1987,16 @@
           var fetchedRows = Array.isArray(res && res.data) ? res.data : [];
           // Sync fresh queue numbers returned by RPC into activeDoctors so UI matches DB immediately
           var queueUpdated = false;
+          var todayStr = todayLocalIso();
           fetchedRows.forEach(function (row) {
             var liveDoc = findLiveDoctorForLookupRow(row);
             if (!liveDoc) return;
             var nextSerial = row.current_serial != null ? Number(row.current_serial) : 0;
             var nextDate = row.queue_updated_date ? String(row.queue_updated_date).slice(0, 10) : "";
             if (liveDoc.current_serial !== nextSerial || liveDoc.queue_updated_date !== nextDate) {
+              if (nextDate === todayStr && nextSerial > 0 && nextSerial !== Number(liveDoc.current_serial || 0)) {
+                markQueueDocPopping(liveDoc.id);
+              }
               liveDoc.current_serial = nextSerial;
               liveDoc.queue_updated_date = nextDate;
               queueUpdated = true;
@@ -1739,7 +2004,7 @@
           });
           if (queueUpdated) {
             renderLiveQueueTicker();
-            renderDoctors();
+            renderDoctors({ skipReveal: true });
           }
           lastLookupState = {
             type: "results",
@@ -1781,12 +2046,15 @@
     });
 
     // Re-render dynamic views whenever language changes
+    var hasInitialLangRender = false;
     document.addEventListener("langchange", function () {
+      var skipReveal = hasInitialLangRender;
+      hasInitialLangRender = true;
       updateLocalizedStatsAndLinks();
       renderSpecialtyControls();
       renderDayChips();
       renderLiveQueueTicker();
-      renderDoctors();
+      renderDoctors({ skipReveal: skipReveal });
       renderFormTargetOptions();
       updateDayHint();
       renderFormStatus();
@@ -2023,6 +2291,7 @@
       mobileMenu.classList.toggle("hidden", !open);
       if (menuIcon) {
         menuIcon.innerHTML = '<use href="' + (open ? "#i-x" : "#i-menu") + '"/>';
+        menuIcon.classList.toggle("rotate-90", open);
       }
     }
     if (menuBtn && mobileMenu) {
@@ -2103,10 +2372,14 @@
     if (targetSelect) targetSelect.addEventListener("change", updateDayHint);
     if (dateInput) dateInput.addEventListener("change", updateDayHint);
 
-    // Apply initial language (Bangla by default, or saved preference), then load live doctors via REST
+    // Apply initial language (Bangla by default, or saved preference), attach motion engines, then load live doctors via REST
     // (Public visitors use lightweight on-demand + throttled REST sync instead of Realtime WebSockets
     // so Supabase Realtime slots stay reserved for tv.html waiting rooms and admin.html reception.)
     I18N.apply();
+    observeRevealElements(document, false);
+    initScrollProgressBar();
+    initInteractiveTiltCards();
+    initButtonRipples();
     loadActiveDoctorsFromSupabase();
     schedulePublicQueuePoll();
 
