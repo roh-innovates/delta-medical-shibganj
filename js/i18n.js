@@ -90,6 +90,10 @@
 
       "queue.title": "বর্তমান চেম্বার সিরিয়াল (Live Queue)",
       "queue.subtitle": "লাইভ আপডেট",
+      "queue.refresh": "আপডেট",
+      "queue.refreshing": "আপডেট হচ্ছে…",
+      "queue.refreshAria": "লাইভ সিরিয়াল রিফ্রেশ করুন",
+      "queue.updatedAt": "আপডেট: {time}",
       "queue.shortLabel": "চলছে",
       "queue.viewAll": "সব দেখুন",
       "queue.fabIdle": "লাইভ সিরিয়াল",
@@ -352,6 +356,10 @@
 
       "queue.title": "Live Chamber Queue",
       "queue.subtitle": "Live updates",
+      "queue.refresh": "Refresh",
+      "queue.refreshing": "Updating…",
+      "queue.refreshAria": "Refresh live queue",
+      "queue.updatedAt": "Updated: {time}",
       "queue.shortLabel": "LIVE",
       "queue.viewAll": "View all",
       "queue.fabIdle": "Live Serial",

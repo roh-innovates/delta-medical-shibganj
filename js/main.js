@@ -29,10 +29,10 @@
   ];
 
   var LAST_PHONE_KEY = "dmc-last-phone";
-  var ACTIVE_QUEUE_POLL_MS = 30000;
+  var ACTIVE_QUEUE_POLL_MS = 18000;
   var IDLE_QUEUE_POLL_MS = 90000;
   var QUEUE_FORCE_COOLDOWN_MS = 5000;
-  var QUEUE_VISIBILITY_COOLDOWN_MS = 20000;
+  var QUEUE_VISIBILITY_COOLDOWN_MS = 12000;
   var lastFormResult = null;
   var isSubmitting = false;
   var activeSerialTab = "book";
@@ -42,6 +42,12 @@
   var lastQueueSyncAt = 0;
   var isRefreshingQueue = false;
   var queuePollTimer = null;
+  var isLiveQueueBarVisible = false;
+  var canUseCdnApi =
+    typeof window.fetch === "function" &&
+    (window.location.protocol === "http:" || window.location.protocol === "https:");
+  var cdnQueueAvailable = canUseCdnApi;
+  var cdnDoctorsAvailable = canUseCdnApi;
   var poppingQueueDocIds = {};
   var poppingQueueTimers = {};
   var revealObserver = null;
@@ -554,13 +560,7 @@
     });
     var orderedAll = runningDocs.concat(standbyDocs);
 
-    if (timeEl) {
-      timeEl.textContent =
-        "· " + new Date().toLocaleTimeString(lang === "bn" ? "bn-BD" : "en-US", {
-          hour: "numeric",
-          minute: "2-digit"
-        });
-    }
+    updateQueueTimestamps();
 
     // 1. Live Chamber Queue horizontal card grid: shown ONLY when >= 1 chamber is actively running
     if (section && grid) {
@@ -676,6 +676,33 @@
     }
   }
 
+  function updateQueueTimestamps() {
+    var lang = I18N.lang;
+    var ts = lastQueueSyncAt ? new Date(lastQueueSyncAt) : new Date();
+    var formatted = ts.toLocaleTimeString(lang === "bn" ? "bn-BD" : "en-US", {
+      hour: "numeric",
+      minute: "2-digit"
+    });
+    var popoverTime = $("liveQueueTime");
+    if (popoverTime) {
+      popoverTime.textContent = "· " + formatted;
+    }
+    var barTime = $("liveQueueBarTime");
+    if (barTime) {
+      barTime.textContent = I18N.t("queue.updatedAt", { time: formatted });
+    }
+  }
+
+  function setQueueRefreshBusy(busy) {
+    document.querySelectorAll("[data-refresh-queue]").forEach(function (btn) {
+      btn.disabled = !!busy;
+      var icon = btn.querySelector(".queue-refresh-icon");
+      if (icon) icon.classList.toggle("animate-spin", !!busy);
+      var lbl = btn.querySelector("[data-refresh-label]");
+      if (lbl) lbl.textContent = I18N.t(busy ? "queue.refreshing" : "queue.refresh");
+    });
+  }
+
   function isPublicQueueActivelyViewed() {
     var popover = $("liveQueuePopover");
     var popoverOpen = !!(popover && !popover.classList.contains("hidden"));
@@ -685,7 +712,25 @@
       Array.isArray(lastLookupState.rows) &&
       lastLookupState.rows.length > 0
     );
-    return popoverOpen || hasLookupResults;
+    return isLiveQueueBarVisible || popoverOpen || hasLookupResults;
+  }
+
+  function initLiveQueueBarObserver() {
+    var section = $("liveQueueSection");
+    if (!section || !("IntersectionObserver" in window)) return;
+    var barObs = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          var nextVisible = !!(entry.isIntersecting && !section.classList.contains("hidden"));
+          if (nextVisible !== isLiveQueueBarVisible) {
+            isLiveQueueBarVisible = nextVisible;
+            schedulePublicQueuePoll();
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+    barObs.observe(section);
   }
 
   function schedulePublicQueuePoll() {
@@ -699,37 +744,90 @@
     queuePollTimer = setTimeout(function () {
       queuePollTimer = null;
       if (!document.hidden) {
-        refreshLiveQueueSilently(false);
+        refreshLiveQueueSilently(false, false);
       }
       schedulePublicQueuePoll();
     }, baseDelay + jitter);
   }
 
-  function refreshLiveQueueSilently(force) {
-    if (!window.supabaseClient || isRefreshingQueue) return;
-
-    var now = Date.now();
-    var minGap = force ? QUEUE_FORCE_COOLDOWN_MS : QUEUE_VISIBILITY_COOLDOWN_MS;
-    if (lastQueueSyncAt && now - lastQueueSyncAt < minGap) return;
-
-    // If full directory hasn't loaded from Supabase yet, load it once instead of partial queue columns
-    if (!hasLoadedSupabaseDoctors) {
-      loadActiveDoctorsFromSupabase();
-      return;
+  function fetchLiveQueueRows() {
+    if (cdnQueueAvailable) {
+      return fetch("/api/live-queue", {
+        method: "GET",
+        headers: { Accept: "application/json" }
+      })
+        .then(function (res) {
+          if (!res.ok) {
+            if (res.status === 404 || res.status === 405) {
+              cdnQueueAvailable = false;
+            }
+            throw new Error("CDN queue HTTP " + res.status);
+          }
+          var ct = res.headers.get("content-type") || "";
+          if (ct.indexOf("application/json") === -1) {
+            cdnQueueAvailable = false;
+            throw new Error("Non-JSON queue response");
+          }
+          return res.json();
+        })
+        .then(function (payload) {
+          if (payload && Array.isArray(payload.doctors)) {
+            return payload.doctors;
+          }
+          throw new Error("Invalid queue payload");
+        })
+        .catch(function () {
+          return fetchLiveQueueRowsDirect();
+        });
     }
+    return fetchLiveQueueRowsDirect();
+  }
 
-    isRefreshingQueue = true;
-    // Fetch only the 3 tiny queue fields (~90% smaller payload than SELECT *)
-    window.supabaseClient
+  function fetchLiveQueueRowsDirect() {
+    if (!window.supabaseClient) return Promise.resolve(null);
+    return window.supabaseClient
       .from("doctors")
       .select("id, current_serial, queue_updated_date")
       .eq("is_active", true)
       .then(function (res) {
-        if (res.error || !Array.isArray(res.data)) return;
+        if (res.error || !Array.isArray(res.data)) return null;
+        return res.data;
+      });
+  }
+
+  function refreshLiveQueueSilently(force, userInitiated) {
+    if (isRefreshingQueue) return;
+
+    var now = Date.now();
+    var minGap = force ? QUEUE_FORCE_COOLDOWN_MS : QUEUE_VISIBILITY_COOLDOWN_MS;
+    if (lastQueueSyncAt && now - lastQueueSyncAt < minGap) {
+      // Give brief visual confirmation if the user tapped Refresh within the 5s cooldown
+      if (userInitiated) {
+        setQueueRefreshBusy(true);
+        setTimeout(function () {
+          setQueueRefreshBusy(false);
+          updateQueueTimestamps();
+        }, 350);
+      }
+      return;
+    }
+
+    // If full directory hasn't loaded yet, load it once instead of partial queue columns
+    if (!hasLoadedSupabaseDoctors) {
+      loadActiveDoctorsFromSupabase(userInitiated);
+      return;
+    }
+
+    isRefreshingQueue = true;
+    if (userInitiated) setQueueRefreshBusy(true);
+
+    fetchLiveQueueRows()
+      .then(function (rows) {
+        if (!Array.isArray(rows)) return;
         lastQueueSyncAt = Date.now();
 
         var byId = {};
-        res.data.forEach(function (row) {
+        rows.forEach(function (row) {
           byId[String(row.id)] = row;
         });
 
@@ -756,11 +854,14 @@
           if (lastLookupState && lastLookupState.type === "results") {
             renderLookupResults();
           }
+        } else {
+          updateQueueTimestamps();
         }
       })
       .catch(function () { /* silent background sync */ })
       .finally(function () {
         isRefreshingQueue = false;
+        if (userInitiated) setQueueRefreshBusy(false);
       });
   }
 
@@ -782,17 +883,55 @@
     updateDayHint();
   }
 
-  function loadActiveDoctorsFromSupabase() {
-    if (!window.supabaseClient) return;
+  function fetchActiveDoctorRows() {
+    if (cdnDoctorsAvailable) {
+      return fetch("/api/doctors", {
+        method: "GET",
+        headers: { Accept: "application/json" }
+      })
+        .then(function (res) {
+          if (!res.ok) {
+            if (res.status === 404 || res.status === 405) {
+              cdnDoctorsAvailable = false;
+            }
+            throw new Error("CDN doctors HTTP " + res.status);
+          }
+          var ct = res.headers.get("content-type") || "";
+          if (ct.indexOf("application/json") === -1) {
+            cdnDoctorsAvailable = false;
+            throw new Error("Non-JSON doctors response");
+          }
+          return res.json();
+        })
+        .then(function (payload) {
+          if (payload && Array.isArray(payload.doctors)) {
+            return { data: payload.doctors, error: null };
+          }
+          throw new Error("Invalid doctors payload");
+        })
+        .catch(function () {
+          return fetchActiveDoctorRowsDirect();
+        });
+    }
+    return fetchActiveDoctorRowsDirect();
+  }
 
-    window.supabaseClient
+  function fetchActiveDoctorRowsDirect() {
+    if (!window.supabaseClient) return Promise.resolve({ data: null, error: true });
+    return window.supabaseClient
       .from("doctors")
       .select("*")
       .eq("is_active", true)
       .order("display_order", { ascending: true })
-      .order("id", { ascending: true })
+      .order("id", { ascending: true });
+  }
+
+  function loadActiveDoctorsFromSupabase(userInitiated) {
+    if (userInitiated) setQueueRefreshBusy(true);
+
+    fetchActiveDoctorRows()
       .then(function (res) {
-        if (res.error) {
+        if (!res || res.error) {
           // Keep hardcoded fallback silently if table isn't ready or offline
           return;
         }
@@ -807,6 +946,7 @@
 
         // If 0 active rows returned, check whether the `doctors` table itself is empty.
         // Keep hardcoded fallback ONLY if the `doctors` table is currently empty.
+        if (!window.supabaseClient) return;
         return window.supabaseClient
           .from("doctors")
           .select("id", { count: "exact", head: true })
@@ -818,6 +958,9 @@
       })
       .catch(function () {
         /* Fallback to window.DOCTORS on network error */
+      })
+      .finally(function () {
+        if (userInitiated) setQueueRefreshBusy(false);
       });
   }
 
@@ -2399,6 +2542,13 @@
         return;
       }
 
+      var refreshQueueBtn = e.target.closest("[data-refresh-queue]");
+      if (refreshQueueBtn) {
+        refreshLiveQueueSilently(true, true);
+        schedulePublicQueuePoll();
+        return;
+      }
+
       var faqToggle = e.target.closest("[data-faq-toggle]");
       if (faqToggle) {
         var item = faqToggle.closest(".faq-item");
@@ -2665,7 +2815,8 @@
     initInteractiveTiltCards();
     initButtonRipples();
     initFacilityGalleryCarousel();
-    loadActiveDoctorsFromSupabase();
+    initLiveQueueBarObserver();
+    loadActiveDoctorsFromSupabase(false);
     schedulePublicQueuePoll();
 
     document.addEventListener("visibilitychange", function () {
