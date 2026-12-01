@@ -1229,24 +1229,31 @@
     });
   }
 
-  /* ------------ Poster Lightbox ------------ */
-  function openPoster(docId) {
-    var doc = activeDoctors.find(function (d) { return String(d.id) === String(docId); });
+  /* ------------ Poster & Facility Photo Lightbox ------------ */
+  function openImageLightbox(imgSrc, captionText) {
     var dlg = $("posterDialog");
     var img = $("posterImg");
     var title = $("posterTitle");
-    if (!doc || !doc.poster || !dlg || !img) return;
+    var caption = $("posterCaption");
+    if (!imgSrc || !dlg || !img) return;
 
-    var name = doc.name[I18N.lang] || doc.name.bn || doc.name.en;
-    img.src = doc.poster;
-    img.alt = name;
-    if (title) title.textContent = name;
+    img.src = imgSrc;
+    img.alt = captionText || "";
+    if (title) title.textContent = captionText || "";
+    if (caption) caption.textContent = captionText || "";
 
     if (typeof dlg.showModal === "function") {
       dlg.showModal();
     } else {
-      window.open(doc.poster, "_blank", "noopener");
+      window.open(imgSrc, "_blank", "noopener");
     }
+  }
+
+  function openPoster(docId) {
+    var doc = activeDoctors.find(function (d) { return String(d.id) === String(docId); });
+    if (!doc || !doc.poster) return;
+    var name = doc.name[I18N.lang] || doc.name.bn || doc.name.en;
+    openImageLightbox(doc.poster, name);
   }
 
   /* ------------ Serial Card Focus / Tab Switcher (Side-by-Side + Tab Compatible) ------------ */
@@ -2028,6 +2035,254 @@
       });
   }
 
+  /* ------------ Facility Photo Gallery Auto-Sliding Carousel ------------ */
+  function initFacilityGalleryCarousel() {
+    var wrap = $("galleryCarouselWrap");
+    var track = $("galleryTrack");
+    var prevBtn = $("galleryPrevBtn");
+    var nextBtn = $("galleryNextBtn");
+    var dotsWrap = $("galleryDots");
+    var lightboxDlg = $("posterDialog");
+    if (!track || !track.children || !track.children.length) return;
+
+    var slides = Array.prototype.slice.call(track.children);
+    var AUTO_MS = 3500;
+    var TOUCH_RESUME_MS = 4000;
+    var autoTimer = null;
+    var touchResumeTimer = null;
+    var scrollRaf = null;
+    var isHovered = false;
+    var isTouchPaused = false;
+    var activeStopIndex = 0;
+
+    function getStopOffsets() {
+      var baseLeft = slides[0].offsetLeft;
+      var maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      var stops = [];
+      for (var i = 0; i < slides.length; i++) {
+        var left = Math.min(maxScroll, Math.max(0, slides[i].offsetLeft - baseLeft));
+        if (!stops.length || left - stops[stops.length - 1] > 8) {
+          stops.push(left);
+        }
+      }
+      return stops.length ? stops : [0];
+    }
+
+    function findClosestStopIndex(stops) {
+      var cur = track.scrollLeft;
+      var bestIdx = 0;
+      var bestDist = Infinity;
+      for (var i = 0; i < stops.length; i++) {
+        var d = Math.abs(stops[i] - cur);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = i;
+        }
+      }
+      return bestIdx;
+    }
+
+    function renderDots() {
+      if (!dotsWrap) return;
+      var stops = getStopOffsets();
+      activeStopIndex = Math.min(activeStopIndex, stops.length - 1);
+      var html = "";
+      for (var i = 0; i < stops.length; i++) {
+        var isActive = i === activeStopIndex;
+        html +=
+          '<button type="button" role="tab" data-gallery-dot="' + i + '" ' +
+                  'aria-selected="' + (isActive ? "true" : "false") + '" ' +
+                  'aria-label="Slide ' + (i + 1) + '" ' +
+                  'class="h-2.5 rounded-full transition-all duration-300 cursor-pointer ' +
+                  (isActive ? "w-6 bg-teal-700" : "w-2.5 bg-slate-300 hover:bg-slate-400") + '"></button>';
+      }
+      dotsWrap.innerHTML = html;
+    }
+
+    function updateDotStates() {
+      if (!dotsWrap) return;
+      var stops = getStopOffsets();
+      var buttons = dotsWrap.querySelectorAll("[data-gallery-dot]");
+      if (buttons.length !== stops.length) {
+        renderDots();
+        return;
+      }
+      for (var i = 0; i < buttons.length; i++) {
+        var isActive = i === activeStopIndex;
+        buttons[i].setAttribute("aria-selected", isActive ? "true" : "false");
+        buttons[i].className =
+          "h-2.5 rounded-full transition-all duration-300 cursor-pointer " +
+          (isActive ? "w-6 bg-teal-700" : "w-2.5 bg-slate-300 hover:bg-slate-400");
+      }
+    }
+
+    function scrollToStop(idx) {
+      var stops = getStopOffsets();
+      var total = stops.length;
+      if (!total) return;
+      var targetIdx = ((idx % total) + total) % total;
+      activeStopIndex = targetIdx;
+      track.scrollTo({
+        left: stops[targetIdx],
+        behavior: prefersReducedMotion() ? "auto" : "smooth"
+      });
+      updateDotStates();
+    }
+
+    function isLightboxOpen() {
+      return !!(lightboxDlg && lightboxDlg.open);
+    }
+
+    function canAutoPlay() {
+      return !prefersReducedMotion() && !document.hidden && !isHovered && !isTouchPaused && !isLightboxOpen();
+    }
+
+    function stopAutoSlide() {
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+      }
+    }
+
+    function startAutoSlide() {
+      stopAutoSlide();
+      if (!canAutoPlay()) return;
+      autoTimer = setInterval(function () {
+        if (!canAutoPlay()) {
+          stopAutoSlide();
+          return;
+        }
+        var stops = getStopOffsets();
+        var curIdx = findClosestStopIndex(stops);
+        var nextIdx = curIdx >= stops.length - 1 ? 0 : curIdx + 1;
+        scrollToStop(nextIdx);
+      }, AUTO_MS);
+    }
+
+    function restartAutoSlide() {
+      stopAutoSlide();
+      startAutoSlide();
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener("click", function () {
+        var stops = getStopOffsets();
+        var curIdx = findClosestStopIndex(stops);
+        scrollToStop(curIdx <= 0 ? stops.length - 1 : curIdx - 1);
+        restartAutoSlide();
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function () {
+        var stops = getStopOffsets();
+        var curIdx = findClosestStopIndex(stops);
+        scrollToStop(curIdx >= stops.length - 1 ? 0 : curIdx + 1);
+        restartAutoSlide();
+      });
+    }
+
+    if (dotsWrap) {
+      dotsWrap.addEventListener("click", function (e) {
+        var dot = e.target.closest("[data-gallery-dot]");
+        if (!dot) return;
+        var idx = parseInt(dot.getAttribute("data-gallery-dot"), 10);
+        if (!isNaN(idx)) {
+          scrollToStop(idx);
+          restartAutoSlide();
+        }
+      });
+    }
+
+    track.addEventListener("scroll", function () {
+      if (scrollRaf) return;
+      scrollRaf = window.requestAnimationFrame(function () {
+        scrollRaf = null;
+        var stops = getStopOffsets();
+        var nextActive = findClosestStopIndex(stops);
+        if (nextActive !== activeStopIndex) {
+          activeStopIndex = nextActive;
+          updateDotStates();
+        }
+      });
+    }, { passive: true });
+
+    // Pause on hover over carousel or navigation buttons
+    var hoverTargets = [wrap, prevBtn, nextBtn];
+    hoverTargets.forEach(function (el) {
+      if (!el) return;
+      el.addEventListener("mouseenter", function () {
+        isHovered = true;
+        stopAutoSlide();
+      });
+      el.addEventListener("mouseleave", function () {
+        isHovered = false;
+        startAutoSlide();
+      });
+    });
+
+    // Pause on touch/swipe and resume after 4 seconds
+    track.addEventListener("touchstart", function () {
+      isTouchPaused = true;
+      stopAutoSlide();
+      if (touchResumeTimer) {
+        clearTimeout(touchResumeTimer);
+        touchResumeTimer = null;
+      }
+    }, { passive: true });
+
+    function scheduleTouchResume() {
+      if (touchResumeTimer) clearTimeout(touchResumeTimer);
+      touchResumeTimer = setTimeout(function () {
+        touchResumeTimer = null;
+        isTouchPaused = false;
+        startAutoSlide();
+      }, TOUCH_RESUME_MS);
+    }
+    track.addEventListener("touchend", scheduleTouchResume, { passive: true });
+    track.addEventListener("touchcancel", scheduleTouchResume, { passive: true });
+
+    // Pause when lightbox opens, resume when it closes
+    if (lightboxDlg) {
+      lightboxDlg.addEventListener("close", function () {
+        startAutoSlide();
+      });
+    }
+    track.addEventListener("click", function (e) {
+      if (e.target && e.target.closest && e.target.closest("[data-gallery-src]")) {
+        stopAutoSlide();
+      }
+    });
+
+    // Pause when tab is hidden, resume when visible
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stopAutoSlide();
+      else startAutoSlide();
+    });
+
+    // Re-sync pagination dots on resize
+    var resizeTimer = null;
+    window.addEventListener("resize", function () {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        var stops = getStopOffsets();
+        activeStopIndex = findClosestStopIndex(stops);
+        renderDots();
+      }, 120);
+    }, { passive: true });
+
+    // Respect live OS reduced-motion setting changes
+    if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === "function") {
+      reducedMotionQuery.addEventListener("change", function () {
+        if (prefersReducedMotion()) stopAutoSlide();
+        else startAutoSlide();
+      });
+    }
+
+    renderDots();
+    startAutoSlide();
+  }
+
   /* ------------ Boot & Event Wiring ------------ */
   function init() {
     // Initialize date picker to today
@@ -2133,6 +2388,35 @@
       var posterBtn = e.target.closest("[data-poster-doc]");
       if (posterBtn) {
         openPoster(posterBtn.getAttribute("data-poster-doc"));
+        return;
+      }
+
+      var galleryBtn = e.target.closest("[data-gallery-src]");
+      if (galleryBtn) {
+        var gSrc = galleryBtn.getAttribute("data-gallery-src");
+        var gKey = galleryBtn.getAttribute("data-gallery-title-key");
+        openImageLightbox(gSrc, gKey ? I18N.t(gKey) : "");
+        return;
+      }
+
+      var faqToggle = e.target.closest("[data-faq-toggle]");
+      if (faqToggle) {
+        var item = faqToggle.closest(".faq-item");
+        var listWrap = $("faqList");
+        if (item) {
+          var willOpen = item.getAttribute("data-open") !== "true";
+          if (listWrap && willOpen) {
+            listWrap.querySelectorAll(".faq-item[data-open='true']").forEach(function (other) {
+              if (other !== item) {
+                other.setAttribute("data-open", "false");
+                var otherBtn = other.querySelector("[data-faq-toggle]");
+                if (otherBtn) otherBtn.setAttribute("aria-expanded", "false");
+              }
+            });
+          }
+          item.setAttribute("data-open", willOpen ? "true" : "false");
+          faqToggle.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        }
         return;
       }
 
@@ -2380,6 +2664,7 @@
     initScrollProgressBar();
     initInteractiveTiltCards();
     initButtonRipples();
+    initFacilityGalleryCarousel();
     loadActiveDoctorsFromSupabase();
     schedulePublicQueuePoll();
 

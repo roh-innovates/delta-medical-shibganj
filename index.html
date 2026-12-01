@@ -17,10 +17,11 @@
   <meta property="og:locale" content="bn_BD" />
   <meta property="og:locale:alternate" content="en_US" />
 
-  <!-- Fonts: Hind Siliguri (Bangla) + Plus Jakarta Sans (English) -->
+  <!-- Fonts: Hind Siliguri (Bangla) + Plus Jakarta Sans (English) + Noto Sans Bengali 10-digit subset for crisp Bangla numerals everywhere -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&text=%E0%A7%A6%E0%A7%A7%E0%A7%A8%E0%A7%A9%E0%A7%AA%E0%A7%AB%E0%A7%AC%E0%A7%AD%E0%A7%AE%E0%A7%AF&display=swap" />
 
   <!-- Tailwind CSS (Play CDN, no build step). See README for a production build. -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -29,7 +30,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Hind Siliguri"', '"Plus Jakarta Sans"', "system-ui", "-apple-system", "sans-serif"]
+            sans: ['"Noto Sans Bengali"', '"Hind Siliguri"', '"Plus Jakarta Sans"', "system-ui", "-apple-system", "sans-serif"]
           },
           colors: {
             brand: { 50: "#f0fdfa", 100: "#ccfbf1", 200: "#99f6e4", 300: "#5eead4", 400: "#2dd4bf", 500: "#14b8a6", 600: "#0d9488", 700: "#0f766e", 800: "#115e59", 900: "#134e4a", 950: "#042f2e" },
@@ -115,8 +116,8 @@
 
       <ul class="hidden lg:flex items-center gap-1 text-[15px] font-medium text-slate-600">
         <li><a href="#doctors" class="nav-link" data-i18n="nav.doctors">ডাক্তারবৃন্দ</a></li>
+        <li><a href="#services" class="nav-link" data-i18n="nav.services">সেবাসমূহ</a></li>
         <li><a href="#serialLookupPanel" class="nav-link" data-i18n="nav.checkSerial">সিরিয়াল চেক</a></li>
-        <li><a href="#services" class="nav-link" data-i18n="nav.services">ডায়াগনস্টিক সেবা</a></li>
         <li><a href="#contact" class="nav-link" data-i18n="nav.contact">যোগাযোগ</a></li>
       </ul>
 
@@ -152,8 +153,8 @@
     <div id="mobileMenu" class="mobile-menu-anim lg:hidden hidden border-t border-slate-200/80 bg-white">
       <ul class="mx-auto max-w-7xl px-4 py-3 grid gap-1 font-medium text-slate-700">
         <li><a href="#doctors" class="mobile-link" data-i18n="nav.doctors">ডাক্তারবৃন্দ</a></li>
+        <li><a href="#services" class="mobile-link" data-i18n="nav.services">সেবাসমূহ</a></li>
         <li><a href="#serialLookupPanel" class="mobile-link" data-i18n="nav.checkSerial">সিরিয়াল চেক</a></li>
-        <li><a href="#services" class="mobile-link" data-i18n="nav.services">ডায়াগনস্টিক সেবা</a></li>
         <li><a href="#contact" class="mobile-link" data-i18n="nav.contact">যোগাযোগ</a></li>
         <li class="pt-2.5 mt-1 border-t border-slate-100 grid grid-cols-2 gap-2">
           <a href="#serial" data-ripple class="btn-shimmer inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm py-2.5 px-3 transition-transform duration-150 active:scale-[0.97]">
@@ -196,15 +197,15 @@
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
                 <span class="relative inline-flex rounded-full h-2 w-2 bg-teal-600"></span>
               </span>
-              <span data-i18n="hero.badge">২৪/৭ জরুরি ও মা-শিশু চিকিৎসা সেবা · শিবগঞ্জ</span>
+              <span data-i18n="hero.badge">২৪/৭ জরুরি ও মা-শিশু চিকিৎসা সেবা</span>
             </p>
-            <a href="tel:+8801724363838" class="hotline-pulse hover-ring inline-flex items-center gap-1.5 rounded-full bg-red-50 border border-red-200 text-red-700 hover:bg-red-100/80 px-3 py-1.5 text-xs sm:text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5">
+            <a href="tel:+8801724363838" class="hotline-pulse hover-ring inline-flex items-center gap-1.5 rounded-full bg-red-50 border border-red-200 text-red-700 hover:bg-red-100/80 px-3.5 py-1.5 text-[13px] sm:text-sm leading-normal font-semibold transition-all duration-200 hover:-translate-y-0.5">
               <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-80"></span>
                 <span class="relative inline-flex rounded-full h-2 w-2 bg-red-600"></span>
               </span>
-              <span data-i18n="hero.hotlineLabel">২৪/৭ জরুরি হটলাইন</span>:
-              <span data-i18n="phone1">০১৭২৪-৩৬৩৮৩৮</span>
+              <span><span data-i18n="hero.hotlineLabel">২৪/৭ জরুরি হটলাইন</span>:</span>
+              <span class="font-bold text-red-800 tracking-normal" data-i18n="phone1">০১৭২৪-৩৬৩৮৩৮</span>
             </a>
           </div>
 
@@ -470,6 +471,281 @@
         <div class="reveal-up mt-8">
           <h3 class="text-sm font-bold text-slate-700" data-i18n="svc.more">আরও বিশেষজ্ঞ চেম্বার</h3>
           <div id="moreSpecs" class="mt-3 flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4B. FACILITY PHOTO GALLERY ("হাসপাতালের পরিবেশ") ============ -->
+    <section id="gallery" class="py-14 lg:py-20 bg-slate-50 scroll-mt-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <header class="section-head reveal-up">
+            <p class="eyebrow" data-i18n="gal.eyebrow">হাসপাতালের পরিবেশ</p>
+            <h2 class="section-title" data-i18n="gal.title">আমাদের আধুনিক চিকিৎসা পরিবেশ ও সুবিধা</h2>
+            <p class="section-lead" data-i18n="gal.lead">রোগী ও পরিবারের আস্থার জন্য আমাদের অভ্যর্থনা কক্ষ, জীবাণুমুক্ত অপারেশন থিয়েটার, ৪ডি আল্ট্রাসনোগ্রাফি, অটোমেটেড ল্যাব ও চক্ষু ইউনিটের বাস্তব চিত্র।</p>
+          </header>
+
+          <!-- Compact Circular Prev / Next Carousel Controls -->
+          <div class="flex items-center gap-2 shrink-0 self-start sm:self-end" aria-label="Gallery navigation">
+            <button type="button" id="galleryPrevBtn" aria-label="Previous facility photo"
+                    class="w-10 h-10 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-teal-700 hover:text-white hover:border-teal-700 transition-colors grid place-items-center shadow-sm cursor-pointer active:scale-95">
+              <span class="text-xl leading-none font-semibold select-none" aria-hidden="true">‹</span>
+            </button>
+            <button type="button" id="galleryNextBtn" aria-label="Next facility photo"
+                    class="w-10 h-10 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-teal-700 hover:text-white hover:border-teal-700 transition-colors grid place-items-center shadow-sm cursor-pointer active:scale-95">
+              <span class="text-xl leading-none font-semibold select-none" aria-hidden="true">›</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="galleryCarouselWrap" class="relative mt-8 sm:mt-10">
+          <div id="galleryTrack" class="flex gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory no-scrollbar pb-2"
+               role="region" aria-roledescription="carousel" aria-label="Facility Photo Gallery">
+            <!-- Photo 1: Reception & Patient Waiting Lounge -->
+            <article class="shrink-0 snap-start w-[86%] sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.85rem)] bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] overflow-hidden flex flex-col">
+              <button type="button" data-gallery-src="assets/facility-reception.webp" data-gallery-title-key="gal.1.title"
+                      class="relative block w-full aspect-[4/3] overflow-hidden bg-slate-100 text-left cursor-pointer">
+                <img src="assets/facility-reception.webp" width="2048" height="1536" loading="lazy" decoding="async"
+                     class="w-full h-full object-cover object-center" alt="রিসেপশন ও রোগীদের অপেক্ষাগার" data-i18n-alt="gal.1.title" />
+                <span class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-slate-900/75 backdrop-blur-sm text-white px-2.5 py-1 text-[11px] font-semibold">
+                  <svg class="icon w-3.5 h-3.5"><use href="#i-img"/></svg>
+                  <span data-i18n="gal.zoom">বড় করে দেখুন</span>
+                </span>
+              </button>
+              <div class="p-4 flex-1 flex flex-col">
+                <span class="self-start rounded-full bg-teal-50 text-teal-800 text-[11px] font-semibold px-2.5 py-0.5" data-i18n="gal.1.tag">রিসেপশন ও সেবা</span>
+                <h3 class="mt-2 text-base font-bold text-slate-900 leading-snug" data-i18n="gal.1.title">রিসেপশন ও আরামদায়ক অপেক্ষাগার</h3>
+                <p class="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed" data-i18n="gal.1.desc">প্রশিক্ষিত নার্সিং ও রিসেপশন টিমের তত্ত্বাবধানে শৃঙ্খলাবদ্ধ রোগী সেবা ও অপেক্ষার পরিবেশ।</p>
+              </div>
+            </article>
+
+            <!-- Photo 2: Sterile Operation Theater & Microsurgery Team -->
+            <article class="shrink-0 snap-start w-[86%] sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.85rem)] bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] overflow-hidden flex flex-col">
+              <button type="button" data-gallery-src="assets/operation_theater.webp" data-gallery-title-key="gal.2.title"
+                      class="relative block w-full aspect-[4/3] overflow-hidden bg-slate-100 text-left cursor-pointer">
+                <img src="assets/operation_theater.webp" width="1536" height="2048" loading="lazy" decoding="async"
+                     class="w-full h-full object-cover object-[50%_38%]" alt="জীবাণুমুক্ত অপারেশন থিয়েটার ও সার্জিক্যাল টিম" data-i18n-alt="gal.2.title" />
+                <span class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-slate-900/75 backdrop-blur-sm text-white px-2.5 py-1 text-[11px] font-semibold">
+                  <svg class="icon w-3.5 h-3.5"><use href="#i-img"/></svg>
+                  <span data-i18n="gal.zoom">বড় করে দেখুন</span>
+                </span>
+              </button>
+              <div class="p-4 flex-1 flex flex-col">
+                <span class="self-start rounded-full bg-teal-50 text-teal-800 text-[11px] font-semibold px-2.5 py-0.5" data-i18n="gal.2.tag">অপারেশন থিয়েটার</span>
+                <h3 class="mt-2 text-base font-bold text-slate-900 leading-snug" data-i18n="gal.2.title">জীবাণুমুক্ত অপারেশন থিয়েটার ও সার্জিক্যাল টিম</h3>
+                <p class="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed" data-i18n="gal.2.desc">অত্যাধুনিক সার্জিক্যাল মাইক্রোস্কোপ ও অভিজ্ঞ বিশেষজ্ঞদের তত্ত্বাবধানে নিরাপদ অপারেশন।</p>
+              </div>
+            </article>
+
+            <!-- Photo 3: 4D Ultrasonography by Female Sonologist -->
+            <article class="shrink-0 snap-start w-[86%] sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.85rem)] bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] overflow-hidden flex flex-col">
+              <button type="button" data-gallery-src="assets/ultrasound2.webp" data-gallery-title-key="gal.3.title"
+                      class="relative block w-full aspect-[4/3] overflow-hidden bg-slate-100 text-left cursor-pointer">
+                <img src="assets/ultrasound2.webp" width="1599" height="899" loading="lazy" decoding="async"
+                     class="w-full h-full object-cover object-[50%_22%]" alt="মহিলা সনোলজিস্টের তত্ত্বাবধানে ৪ডি স্ক্যান" data-i18n-alt="gal.3.title" />
+                <span class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-slate-900/75 backdrop-blur-sm text-white px-2.5 py-1 text-[11px] font-semibold">
+                  <svg class="icon w-3.5 h-3.5"><use href="#i-img"/></svg>
+                  <span data-i18n="gal.zoom">বড় করে দেখুন</span>
+                </span>
+              </button>
+              <div class="p-4 flex-1 flex flex-col">
+                <span class="self-start rounded-full bg-teal-50 text-teal-800 text-[11px] font-semibold px-2.5 py-0.5" data-i18n="gal.3.tag">৪ডি আল্ট্রাসনোগ্রাফি</span>
+                <h3 class="mt-2 text-base font-bold text-slate-900 leading-snug" data-i18n="gal.3.title">মহিলা সনোলজিস্টের তত্ত্বাবধানে ৪ডি স্ক্যান</h3>
+                <p class="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed" data-i18n="gal.3.desc">মা ও গর্ভস্থ শিশুর নিরাপদ ও নির্ভুল ৪ডি আল্ট্রাসাউন্ড ও কালার ডপলার পরীক্ষা।</p>
+              </div>
+            </article>
+
+            <!-- Photo 4: Automated Pathology & Hormone Analyzer Lab -->
+            <article class="shrink-0 snap-start w-[86%] sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.85rem)] bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] overflow-hidden flex flex-col">
+              <button type="button" data-gallery-src="assets/laboratory3.webp" data-gallery-title-key="gal.4.title"
+                      class="relative block w-full aspect-[4/3] overflow-hidden bg-slate-100 text-left cursor-pointer">
+                <img src="assets/laboratory3.webp" width="2048" height="1542" loading="lazy" decoding="async"
+                     class="w-full h-full object-cover object-center" alt="আধুনিক প্যাথলজি ও হরমোন অ্যানালাইজার ল্যাব" data-i18n-alt="gal.4.title" />
+                <span class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-slate-900/75 backdrop-blur-sm text-white px-2.5 py-1 text-[11px] font-semibold">
+                  <svg class="icon w-3.5 h-3.5"><use href="#i-img"/></svg>
+                  <span data-i18n="gal.zoom">বড় করে দেখুন</span>
+                </span>
+              </button>
+              <div class="p-4 flex-1 flex flex-col">
+                <span class="self-start rounded-full bg-teal-50 text-teal-800 text-[11px] font-semibold px-2.5 py-0.5" data-i18n="gal.4.tag">অটোমেটেড ল্যাব</span>
+                <h3 class="mt-2 text-base font-bold text-slate-900 leading-snug" data-i18n="gal.4.title">আধুনিক প্যাথলজি ও হরমোন অ্যানালাইজার ল্যাব</h3>
+                <p class="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed" data-i18n="gal.4.desc">অটোমেটেড হরমোন ও বায়োকেমিস্ট্রি অ্যানালাইজারে দ্রুত ও নির্ভুল রিপোর্ট।</p>
+              </div>
+            </article>
+
+            <!-- Photo 5: Specialist Eye Checkup Unit -->
+            <article class="shrink-0 snap-start w-[86%] sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.85rem)] bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] overflow-hidden flex flex-col">
+              <button type="button" data-gallery-src="assets/eyeCheckup.webp" data-gallery-title-key="gal.5.title"
+                      class="relative block w-full aspect-[4/3] overflow-hidden bg-slate-100 text-left cursor-pointer">
+                <img src="assets/eyeCheckup.webp" width="2048" height="1536" loading="lazy" decoding="async"
+                     class="w-full h-full object-cover object-[50%_35%]" alt="আধুনিক চক্ষু পরীক্ষা ও স্লিট-ল্যাম্প ইউনিট" data-i18n-alt="gal.5.title" />
+                <span class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-slate-900/75 backdrop-blur-sm text-white px-2.5 py-1 text-[11px] font-semibold">
+                  <svg class="icon w-3.5 h-3.5"><use href="#i-img"/></svg>
+                  <span data-i18n="gal.zoom">বড় করে দেখুন</span>
+                </span>
+              </button>
+              <div class="p-4 flex-1 flex flex-col">
+                <span class="self-start rounded-full bg-teal-50 text-teal-800 text-[11px] font-semibold px-2.5 py-0.5" data-i18n="gal.5.tag">চক্ষু ইউনিট</span>
+                <h3 class="mt-2 text-base font-bold text-slate-900 leading-snug" data-i18n="gal.5.title">আধুনিক চক্ষু পরীক্ষা ও স্লিট-ল্যাম্প ইউনিট</h3>
+                <p class="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed" data-i18n="gal.5.desc">স্লিট-ল্যাম্প মেশিন ও অভিজ্ঞ চক্ষু বিশেষজ্ঞের মাধ্যমে চোখের সূক্ষ্ম পরীক্ষা ও চিকিৎসা।</p>
+              </div>
+            </article>
+
+            <!-- Photo 6: Free Medical Camp & Community Outreach -->
+            <article class="shrink-0 snap-start w-[86%] sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.85rem)] bg-white rounded-2xl border border-slate-200/90 shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06)] overflow-hidden flex flex-col">
+              <button type="button" data-gallery-src="assets/facility-medical-camp.webp" data-gallery-title-key="gal.6.title"
+                      class="relative block w-full aspect-[4/3] overflow-hidden bg-slate-100 text-left cursor-pointer">
+                <img src="assets/facility-medical-camp.webp" width="2048" height="1536" loading="lazy" decoding="async"
+                     class="w-full h-full object-cover object-[50%_25%]" alt="বিনামূল্যে মেডিকেল ক্যাম্প ও কমিউনিটি সেবা" data-i18n-alt="gal.6.title" />
+                <span class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-slate-900/75 backdrop-blur-sm text-white px-2.5 py-1 text-[11px] font-semibold">
+                  <svg class="icon w-3.5 h-3.5"><use href="#i-img"/></svg>
+                  <span data-i18n="gal.zoom">বড় করে দেখুন</span>
+                </span>
+              </button>
+              <div class="p-4 flex-1 flex flex-col">
+                <span class="self-start rounded-full bg-teal-50 text-teal-800 text-[11px] font-semibold px-2.5 py-0.5" data-i18n="gal.6.tag">সামাজিক উদ্যোগ</span>
+                <h3 class="mt-2 text-base font-bold text-slate-900 leading-snug" data-i18n="gal.6.title">বিনামূল্যে মেডিকেল ক্যাম্প ও কমিউনিটি সেবা</h3>
+                <p class="mt-1 text-xs sm:text-sm text-slate-600 leading-relaxed" data-i18n="gal.6.desc">শিবগঞ্জের সাধারণ মানুষের জন্য নিয়মিত ফ্রি মেডিকেল ক্যাম্প ও স্বাস্থ্যসচেতনতা কার্যক্রম।</p>
+              </div>
+            </article>
+          </div>
+
+          <!-- Clickable Pagination Dots -->
+          <div id="galleryDots" class="mt-5 flex items-center justify-center gap-2" role="tablist" aria-label="Gallery slides"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4C. PATIENT FAQ ACCORDION ("সাধারণ জিজ্ঞাসা") ============ -->
+    <section id="faq" class="py-14 lg:py-20 bg-white border-y border-slate-200/80 scroll-mt-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6">
+        <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <!-- Left: FAQ Heading & Reception Help Callout -->
+          <div class="lg:col-span-4 reveal-left">
+            <p class="eyebrow" data-i18n="faq.eyebrow">সাধারণ জিজ্ঞাসা</p>
+            <h2 class="section-title" data-i18n="faq.title">রোগী ও অভিভাবকদের সাধারণ প্রশ্ন</h2>
+            <p class="section-lead" data-i18n="faq.lead">অনলাইন সিরিয়াল, লাইভ চেম্বার ট্র্যাকিং, পরীক্ষা-নিরীক্ষা ও জরুরি সেবা সম্পর্কে প্রয়োজনীয় তথ্য।</p>
+
+            <div class="mt-6 rounded-2xl bg-slate-50 border border-slate-200/90 p-5 space-y-3">
+              <p class="text-sm font-bold text-slate-900" data-i18n="faq.helpTitle">আরও কোনো প্রশ্ন আছে?</p>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed" data-i18n="faq.helpText">যেকোনো তথ্য বা জরুরি পরামর্শের জন্য সরাসরি আমাদের রিসেপশন হটলাইনে কল করুন।</p>
+              <div class="pt-1 flex flex-wrap gap-2">
+                <a href="tel:+8801724363838" class="hover-ring inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal-700 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 shadow-sm transition-transform duration-150 active:scale-[0.98]">
+                  <svg class="icon w-4 h-4"><use href="#i-phone"/></svg>
+                  <span data-i18n="phone1">০১৭২৪-৩৬৩৮৩৮</span>
+                </a>
+                <a href="#serial" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white border border-slate-300 text-slate-800 font-semibold text-xs sm:text-sm px-4 py-2.5 transition-transform duration-150 active:scale-[0.98]">
+                  <svg class="icon w-4 h-4 text-teal-700"><use href="#i-cal"/></svg>
+                  <span data-i18n="nav.bookCta">সিরিয়াল নিন</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Accessible Smooth Accordion List -->
+          <div id="faqList" class="lg:col-span-8 space-y-3 reveal-right">
+            <div class="faq-item rounded-2xl border border-slate-200/90 bg-slate-50/70 overflow-hidden" data-open="true">
+              <h3>
+                <button type="button" id="faqBtn1" data-faq-toggle aria-expanded="true" aria-controls="faqPanel1"
+                        class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer">
+                  <span class="font-bold text-slate-900 text-sm sm:text-base leading-snug" data-i18n="faq.q1">অনলাইনে সিরিয়াল বুক করবেন কীভাবে এবং এর জন্য কি কোনো ফি লাগে?</span>
+                  <span class="w-8 h-8 rounded-full bg-white border border-slate-200 text-teal-700 grid place-items-center shrink-0">
+                    <svg class="faq-chev icon w-4 h-4"><use href="#i-down"/></svg>
+                  </span>
+                </button>
+              </h3>
+              <div id="faqPanel1" role="region" aria-labelledby="faqBtn1" class="faq-body">
+                <div>
+                  <p class="px-5 pb-4 pt-0.5 text-sm text-slate-600 leading-relaxed" data-i18n="faq.a1">নিচের 'অনলাইনে সিরিয়াল বুক করুন' ফর্মে রোগীর নাম, মোবাইল নম্বর, পছন্দের ডাক্তার ও তারিখ দিয়ে জমা দিলেই সাথে সাথে আপনার ডিজিটাল সিরিয়াল স্লিপ (SL-XX) তৈরি হবে। অনলাইন সিরিয়াল বুকিং সম্পূর্ণ বিনামূল্যে করা যায়।</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item rounded-2xl border border-slate-200/90 bg-slate-50/70 overflow-hidden" data-open="false">
+              <h3>
+                <button type="button" id="faqBtn2" data-faq-toggle aria-expanded="false" aria-controls="faqPanel2"
+                        class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer">
+                  <span class="font-bold text-slate-900 text-sm sm:text-base leading-snug" data-i18n="faq.q2">চেম্বারে আসার আগে আমার সিরিয়াল কতদূর চলছে তা কীভাবে জানবো?</span>
+                  <span class="w-8 h-8 rounded-full bg-white border border-slate-200 text-teal-700 grid place-items-center shrink-0">
+                    <svg class="faq-chev icon w-4 h-4"><use href="#i-down"/></svg>
+                  </span>
+                </button>
+              </h3>
+              <div id="faqPanel2" role="region" aria-labelledby="faqBtn2" class="faq-body">
+                <div>
+                  <p class="px-5 pb-4 pt-0.5 text-sm text-slate-600 leading-relaxed" data-i18n="faq.a2">চেম্বার শুরু হলেই ওয়েবসাইটের উপরের 'লাইভ চেম্বার সিরিয়াল' অংশে এবং নিচের ডান কোণায় থাকা 'লাইভ সিরিয়াল' বাটনে চলমান নম্বর দেখা যায়। এছাড়া 'আমার সিরিয়াল চেক করুন' অংশে মোবাইল নম্বর দিলেই আপনার আগে আর কতজন বাকি তা দেখতে পারবেন।</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item rounded-2xl border border-slate-200/90 bg-slate-50/70 overflow-hidden" data-open="false">
+              <h3>
+                <button type="button" id="faqBtn3" data-faq-toggle aria-expanded="false" aria-controls="faqPanel3"
+                        class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer">
+                  <span class="font-bold text-slate-900 text-sm sm:text-base leading-snug" data-i18n="faq.q3">জরুরি বিভাগ ও মা-শিশু ডেলিভারি সেবা কি ২৪ ঘণ্টা খোলা থাকে?</span>
+                  <span class="w-8 h-8 rounded-full bg-white border border-slate-200 text-teal-700 grid place-items-center shrink-0">
+                    <svg class="faq-chev icon w-4 h-4"><use href="#i-down"/></svg>
+                  </span>
+                </button>
+              </h3>
+              <div id="faqPanel3" role="region" aria-labelledby="faqBtn3" class="faq-body">
+                <div>
+                  <p class="px-5 pb-4 pt-0.5 text-sm text-slate-600 leading-relaxed" data-i18n="faq.a3">হ্যাঁ, আমাদের জরুরি বিভাগ ও মা-শিশু প্রসূতি সেবা সপ্তাহে ৭ দিন, দিন-রাত ২৪ ঘণ্টা খোলা থাকে। যেকোনো জরুরি প্রয়োজনে ০১৭২৪-৩৬৩৮৩৮ অথবা ০১৭৯৬-৭৯৭৮৭৮ নম্বরে কল করুন।</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item rounded-2xl border border-slate-200/90 bg-slate-50/70 overflow-hidden" data-open="false">
+              <h3>
+                <button type="button" id="faqBtn4" data-faq-toggle aria-expanded="false" aria-controls="faqPanel4"
+                        class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer">
+                  <span class="font-bold text-slate-900 text-sm sm:text-base leading-snug" data-i18n="faq.q4">৪ডি আল্ট্রাসনোগ্রাফি কি মহিলা চিকিৎসক দ্বারা করা হয় এবং রিপোর্ট কতক্ষণে পাওয়া যায়?</span>
+                  <span class="w-8 h-8 rounded-full bg-white border border-slate-200 text-teal-700 grid place-items-center shrink-0">
+                    <svg class="faq-chev icon w-4 h-4"><use href="#i-down"/></svg>
+                  </span>
+                </button>
+              </h3>
+              <div id="faqPanel4" role="region" aria-labelledby="faqBtn4" class="faq-body">
+                <div>
+                  <p class="px-5 pb-4 pt-0.5 text-sm text-slate-600 leading-relaxed" data-i18n="faq.a4">হ্যাঁ, গর্ভবতী মায়েদের জন্য মহিলা বিশেষজ্ঞ সনোলজিস্টের তত্ত্বাবধানে ৪ডি আল্ট্রাসনোগ্রাফি ও কালার ডপলার পরীক্ষা করা হয়। সাধারণত আল্ট্রাসাউন্ড, ডিজিটাল এক্স-রে ও অধিকাংশ প্যাথলজি রিপোর্ট একই দিনে দ্রুত সরবরাহ করা হয়।</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item rounded-2xl border border-slate-200/90 bg-slate-50/70 overflow-hidden" data-open="false">
+              <h3>
+                <button type="button" id="faqBtn5" data-faq-toggle aria-expanded="false" aria-controls="faqPanel5"
+                        class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer">
+                  <span class="font-bold text-slate-900 text-sm sm:text-base leading-snug" data-i18n="faq.q5">বিশেষজ্ঞ ডাক্তাররা কোন কোন দিন বসেন এবং শুক্রবার কি চেম্বার চালু থাকে?</span>
+                  <span class="w-8 h-8 rounded-full bg-white border border-slate-200 text-teal-700 grid place-items-center shrink-0">
+                    <svg class="faq-chev icon w-4 h-4"><use href="#i-down"/></svg>
+                  </span>
+                </button>
+              </h3>
+              <div id="faqPanel5" role="region" aria-labelledby="faqBtn5" class="faq-body">
+                <div>
+                  <p class="px-5 pb-4 pt-0.5 text-sm text-slate-600 leading-relaxed" data-i18n="faq.a5">প্রতিটি ডাক্তারের নির্দিষ্ট রোগী দেখার দিন ও সময় উপরের 'ডাক্তারদের চেম্বার তালিকা' অংশে দেওয়া আছে—'চেম্বারের বার' ফিল্টার থেকে শুক্রবারসহ যেকোনো দিনের ডাক্তার সহজেই দেখতে পারবেন। আমাদের বহিঃবিভাগ প্রতিদিন সকাল ৯টা থেকে রাত ৯টা পর্যন্ত খোলা থাকে।</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item rounded-2xl border border-slate-200/90 bg-slate-50/70 overflow-hidden" data-open="false">
+              <h3>
+                <button type="button" id="faqBtn6" data-faq-toggle aria-expanded="false" aria-controls="faqPanel6"
+                        class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer">
+                  <span class="font-bold text-slate-900 text-sm sm:text-base leading-snug" data-i18n="faq.q6">হাসপাতালের সঠিক ঠিকানা কোথায় এবং চেম্বারে আসার সময় কী সাথে আনবো?</span>
+                  <span class="w-8 h-8 rounded-full bg-white border border-slate-200 text-teal-700 grid place-items-center shrink-0">
+                    <svg class="faq-chev icon w-4 h-4"><use href="#i-down"/></svg>
+                  </span>
+                </button>
+              </h3>
+              <div id="faqPanel6" role="region" aria-labelledby="faqBtn6" class="faq-body">
+                <div>
+                  <p class="px-5 pb-4 pt-0.5 text-sm text-slate-600 leading-relaxed" data-i18n="faq.a6">আমাদের ঠিকানা: ওয়াটার সাপ্লাই মোড়, হাসপাতাল রোড, শিবগঞ্জ, চাঁপাইনবাবগঞ্জ। চেম্বারে আসার সময় আপনার ডিজিটাল সিরিয়াল স্লিপ (মোবাইলে স্ক্রিনশট বা প্রিন্ট), পূর্বের প্রেসক্রিপশন এবং পুরোনো টেস্ট রিপোর্ট থাকলে সাথে নিয়ে আসুন।</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -760,14 +1036,15 @@
     </button>
   </div>
 
-  <!-- ============ POSTER LIGHTBOX ============ -->
+  <!-- ============ POSTER & GALLERY LIGHTBOX ============ -->
   <dialog id="posterDialog" class="poster-dialog" aria-labelledby="posterTitle">
     <div class="relative">
-      <button type="button" id="posterClose" class="absolute top-2 right-2 z-10 w-10 h-10 rounded-full bg-white/90 text-slate-800 grid place-items-center shadow" data-i18n-aria="lb.close" aria-label="বন্ধ করুন">
+      <button type="button" id="posterClose" class="absolute top-2.5 right-2.5 z-10 w-10 h-10 rounded-full bg-white/95 text-slate-800 grid place-items-center shadow cursor-pointer" data-i18n-aria="lb.close" aria-label="বন্ধ করুন">
         <svg class="icon w-5 h-5"><use href="#i-x"/></svg>
       </button>
       <h2 id="posterTitle" class="sr-only"></h2>
-      <img id="posterImg" src="" alt="" loading="lazy" decoding="async" class="block max-h-[85vh] w-auto max-w-full mx-auto rounded-2xl" />
+      <img id="posterImg" src="" alt="" loading="lazy" decoding="async" class="block max-h-[80vh] w-auto max-w-full mx-auto rounded-2xl shadow-2xl" />
+      <p id="posterCaption" class="mt-2.5 text-center text-sm font-semibold text-white bg-slate-900/80 backdrop-blur-sm rounded-xl px-4 py-2 empty:hidden"></p>
     </div>
   </dialog>
 
