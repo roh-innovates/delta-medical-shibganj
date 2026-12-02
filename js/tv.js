@@ -10,10 +10,12 @@
 
   var THEME_KEY = "dmc-tv-theme";
   var SOUND_KEY = "dmc-tv-sound";
+  var SCALE_KEY = "dmc-tv-text-scale";
   var PAGE_DURATION_MS = 10000;
   var CALLOUT_HOLD_MS = 12000;
   var BACKUP_POLL_CONNECTED_MS = 120000;
   var BACKUP_POLL_DISCONNECTED_MS = 30000;
+  var cursorHideTimer = null;
 
   var doctors = [];
   var lastKnownSerials = {};
@@ -92,17 +94,10 @@
   function updateSoundUI() {
     var icon = $("tvSoundIcon");
     var label = $("tvSoundLabel");
-    var hintBar = $("tvAudioHintBar");
-    var needsUnlock = soundEnabled && (!audioCtx || audioCtx.state === "suspended");
 
     if (icon) icon.textContent = soundEnabled ? "🔊" : "🔇";
     if (label) {
-      if (!soundEnabled) label.textContent = "শব্দ বন্ধ";
-      else if (needsUnlock) label.textContent = "শব্দ চালু করুন";
-      else label.textContent = "শব্দ চালু";
-    }
-    if (hintBar) {
-      hintBar.classList.toggle("hidden", !needsUnlock);
+      label.textContent = soundEnabled ? "শব্দ চালু" : "শব্দ বন্ধ";
     }
   }
 
@@ -175,6 +170,43 @@
     try {
       localStorage.setItem(THEME_KEY, mode);
     } catch (e) { /* ignore */ }
+  }
+
+  function applyTextScale(scale) {
+    var mode = scale === "lg" || scale === "xl" ? scale : "md";
+    if (mode === "md") {
+      document.documentElement.removeAttribute("data-text-scale");
+    } else {
+      document.documentElement.setAttribute("data-text-scale", mode);
+    }
+    var lbl = $("tvScaleLabel");
+    if (lbl) {
+      lbl.textContent = mode === "xl" ? "A++" : (mode === "lg" ? "A+" : "A");
+    }
+    try {
+      localStorage.setItem(SCALE_KEY, mode);
+    } catch (e) { /* ignore */ }
+  }
+
+  function cycleTextScale() {
+    var cur = document.documentElement.getAttribute("data-text-scale") || "md";
+    var next = cur === "md" ? "lg" : (cur === "lg" ? "xl" : "md");
+    applyTextScale(next);
+  }
+
+  function resetFullscreenCursorTimer() {
+    document.body.classList.remove("tv-cursor-hidden");
+    if (cursorHideTimer) {
+      clearTimeout(cursorHideTimer);
+      cursorHideTimer = null;
+    }
+    if (document.fullscreenElement) {
+      cursorHideTimer = setTimeout(function () {
+        if (document.fullscreenElement) {
+          document.body.classList.add("tv-cursor-hidden");
+        }
+      }, 4000);
+    }
   }
 
   function toggleTheme() {
@@ -284,11 +316,8 @@
   /* ------------ Auto-Paging & Viewport-Aware TV Grid ------------ */
   function getCardsPerPage() {
     var w = window.innerWidth || 1280;
-    var h = window.innerHeight || 720;
     if (w < 1024) return 4;
-    // 1080p+ wide TVs: 4 columns x 2 rows = 8 large readable cards/page
-    if (w >= 1440 && h >= 840) return 8;
-    // 720p / 768p / scaled 1080p TVs: 3 columns x 2 rows = 6 cards/page
+    // Cap at 6 spacious cards/page (3 cols x 2 rows) so doctor names stay large & readable from across the lobby
     return 6;
   }
 
@@ -376,13 +405,15 @@
   function getRunningGridSpec(pageCount, cardsPerPage, isMultiPage) {
     var slotCount = isMultiPage ? cardsPerPage : pageCount;
     var isCompactHeight = (window.innerHeight || 720) < 820;
+    var isWideScreen = (window.innerWidth || 1280) >= 1440;
 
     if (slotCount === 1) {
       return {
         gridClass: "grid gap-6 grid-cols-1 max-w-4xl mx-auto w-full",
         cardPad: "p-7 sm:p-10",
-        nameCls: "text-2xl sm:text-4xl lg:text-5xl",
+        nameBase: isWideScreen ? "3.5rem" : "2.75rem",
         specCls: "text-base sm:text-xl",
+        roomCls: "text-base sm:text-lg px-4 py-1.5",
         slCls: "text-7xl sm:text-8xl lg:text-9xl",
         slPad: "px-8 py-6 sm:py-8",
         showEn: true
@@ -392,8 +423,9 @@
       return {
         gridClass: "grid gap-5 sm:gap-6 grid-cols-1 md:grid-cols-2",
         cardPad: "p-6 sm:p-8",
-        nameCls: "text-2xl sm:text-3xl lg:text-4xl",
+        nameBase: isWideScreen ? "2.75rem" : "2.25rem",
         specCls: "text-sm sm:text-lg",
+        roomCls: "text-sm sm:text-base lg:text-lg px-3.5 py-1.5",
         slCls: "text-6xl sm:text-7xl xl:text-8xl",
         slPad: "px-6 py-5 sm:py-6",
         showEn: true
@@ -403,35 +435,25 @@
       var twoRows4 = pageCount > 2;
       return {
         gridClass: "grid gap-4 sm:gap-5 grid-cols-1 md:grid-cols-2" + (twoRows4 ? " tv-grid-two-rows" : ""),
-        cardPad: isCompactHeight && twoRows4 ? "p-4 sm:p-5" : "p-5 sm:p-7",
-        nameCls: isCompactHeight && twoRows4 ? "text-xl sm:text-2xl" : "text-xl sm:text-2xl lg:text-3xl",
+        cardPad: isCompactHeight && twoRows4 ? "p-4 sm:p-5" : "p-5 sm:p-6 lg:p-7",
+        nameBase: isCompactHeight && twoRows4 ? "1.85rem" : (isWideScreen ? "2.25rem" : "2rem"),
         specCls: "text-xs sm:text-base",
+        roomCls: "text-sm sm:text-base px-3 py-1",
         slCls: isCompactHeight && twoRows4 ? "text-4xl sm:text-5xl lg:text-6xl" : "text-5xl sm:text-6xl xl:text-7xl",
         slPad: isCompactHeight && twoRows4 ? "px-4 py-3" : "px-5 py-4 sm:py-5",
         showEn: !(isCompactHeight && twoRows4)
       };
     }
-    if (slotCount <= 6) {
-      var twoRows6 = pageCount > 3;
-      return {
-        gridClass: "grid gap-3.5 sm:gap-4 lg:gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3" + (twoRows6 ? " tv-grid-two-rows" : ""),
-        cardPad: isCompactHeight ? "p-3.5 sm:p-4" : "p-4 sm:p-5 lg:p-6",
-        nameCls: isCompactHeight ? "text-lg sm:text-xl" : "text-xl sm:text-2xl",
-        specCls: "text-xs sm:text-sm",
-        slCls: isCompactHeight ? "text-4xl lg:text-5xl" : "text-5xl xl:text-6xl",
-        slPad: isCompactHeight ? "px-3.5 py-2.5" : "px-4 py-3.5 sm:py-4",
-        showEn: !isCompactHeight
-      };
-    }
-    var twoRows8 = pageCount > 4;
+    var twoRows6 = pageCount > 3;
     return {
-      gridClass: "grid gap-3.5 sm:gap-4 lg:gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" + (twoRows8 ? " tv-grid-two-rows" : ""),
-      cardPad: isCompactHeight ? "p-3.5 sm:p-4" : "p-4 sm:p-5",
-      nameCls: isCompactHeight ? "text-lg sm:text-xl" : "text-xl 2xl:text-2xl",
-      specCls: "text-xs sm:text-sm",
-      slCls: isCompactHeight ? "text-4xl xl:text-5xl" : "text-5xl 2xl:text-6xl",
-      slPad: isCompactHeight ? "px-3.5 py-2.5" : "px-4 py-3.5",
-      showEn: !isCompactHeight
+      gridClass: "grid gap-3.5 sm:gap-4 lg:gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3" + (twoRows6 ? " tv-grid-two-rows" : ""),
+      cardPad: isCompactHeight ? "p-3.5 sm:p-4 lg:p-5" : "p-4 sm:p-5 lg:p-6",
+      nameBase: isCompactHeight ? "1.6rem" : (isWideScreen ? "2rem" : "1.8rem"),
+      specCls: "text-xs sm:text-sm lg:text-base",
+      roomCls: "text-xs sm:text-sm lg:text-base px-3 py-1",
+      slCls: isCompactHeight ? "text-4xl lg:text-5xl" : "text-5xl xl:text-6xl",
+      slPad: isCompactHeight ? "px-3.5 py-2.5" : "px-4 py-3.5 sm:py-4",
+      showEn: false
     };
   }
 
@@ -498,7 +520,8 @@
           var idStr = String(doc.id);
           var isFlashing = !!recentlyFlashedIds[idStr];
           var isPopping = !!poppingSerialIds[idStr];
-          var slCode = formatSerialCode(doc.current_serial);
+          var curNum = Number(doc.current_serial || 0);
+          var slCode = formatSerialCode(curNum);
           var nameBn = doc.name_bn || doc.name_en || "—";
           var nameEn = spec.showEn && doc.name_en && doc.name_en !== doc.name_bn ? doc.name_en : "";
           var specialty = doc.specialty_bn || doc.specialty_en || "";
@@ -507,36 +530,33 @@
           return (
             '<article class="tv-card rounded-2xl sm:rounded-3xl ' + spec.cardPad +
               (isFlashing ? " tv-card-flash" : "") + ' flex flex-col justify-between gap-2.5 sm:gap-3 min-w-0 min-h-0 overflow-hidden">' +
-              '<div class="flex items-center justify-between gap-2 flex-wrap shrink-0">' +
-                '<span class="tv-accent-pill inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-2.5 sm:px-3 py-0.5 sm:py-1 text-[11px] sm:text-xs font-extrabold">' +
-                  '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>' +
-                  "<span>চলমান সিরিয়াল</span>" +
+              '<div class="flex items-center justify-between gap-2 shrink-0 min-w-0">' +
+                '<span class="tv-accent-pill inline-flex items-center gap-1.5 sm:gap-2 rounded-full px-2.5 sm:px-3 py-1 text-xs sm:text-sm font-bold min-w-0 truncate">' +
+                  '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>' +
+                  '<span class="truncate">' + escapeHtml(specialty || "চেম্বার চালু") + "</span>" +
                 "</span>" +
                 (roomNo
-                  ? '<span class="tv-room-badge inline-flex items-center rounded-xl px-2.5 sm:px-3 py-0.5 sm:py-1 text-xs sm:text-sm font-extrabold whitespace-nowrap">' +
+                  ? '<span class="tv-room-badge inline-flex items-center rounded-xl font-extrabold whitespace-nowrap shrink-0 ' + spec.roomCls + '">' +
                       "কক্ষ নং: " + escapeHtml(roomNo) +
                     "</span>"
                   : "") +
               "</div>" +
 
-              '<div class="min-w-0 my-auto">' +
-                '<h3 class="font-bold leading-snug ' + spec.nameCls + ' break-words">' +
+              '<div class="min-w-0 my-auto py-0.5">' +
+                '<h3 class="tv-doc-name font-extrabold tracking-tight break-words" style="--tv-doc-base:' + spec.nameBase + '">' +
                   escapeHtml(nameBn) +
                 "</h3>" +
                 (nameEn
-                  ? '<p class="tv-muted font-num text-xs sm:text-sm font-semibold mt-0.5 truncate">' + escapeHtml(nameEn) + "</p>"
-                  : "") +
-                (specialty
-                  ? '<p class="tv-muted font-semibold mt-0.5 sm:mt-1 ' + spec.specCls + ' truncate">' + escapeHtml(specialty) + "</p>"
+                  ? '<p class="tv-muted font-num text-sm sm:text-base font-semibold mt-1 truncate">' + escapeHtml(nameEn) + "</p>"
                   : "") +
               "</div>" +
 
               '<div class="tv-sl-box rounded-2xl ' + spec.slPad + ' flex items-center justify-between gap-3 shrink-0">' +
-                '<div class="leading-tight">' +
-                  '<p class="text-[10px] sm:text-xs font-bold uppercase tracking-widest text-emerald-200/90">NOW SERVING</p>' +
-                  '<p class="text-[11px] sm:text-sm font-semibold text-emerald-100 mt-0.5">বর্তমান সিরিয়াল</p>' +
+                '<div class="leading-tight min-w-0">' +
+                  '<p class="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-emerald-200/90">NOW SERVING</p>' +
+                  '<p class="text-xs sm:text-sm font-semibold text-emerald-50 mt-0.5">বর্তমান সিরিয়াল</p>' +
                 "</div>" +
-                '<p class="font-num font-black tracking-tight leading-none ' + spec.slCls + (isPopping ? " serial-pop" : "") + '">' +
+                '<p class="font-num font-black tracking-tight leading-none shrink-0 ' + spec.slCls + (isPopping ? " serial-pop" : "") + '">' +
                   escapeHtml(slCode) +
                 "</p>" +
               "</div>" +
@@ -583,8 +603,8 @@
         return (
           '<div class="tv-card-standby rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3 min-w-0">' +
             '<div class="min-w-0 flex-1">' +
-              '<p class="font-bold text-sm sm:text-base leading-snug truncate">' + escapeHtml(nameBn) + "</p>" +
-              '<p class="tv-muted text-xs truncate mt-0.5">' +
+              '<p class="font-bold text-base sm:text-lg leading-snug truncate">' + escapeHtml(nameBn) + "</p>" +
+              '<p class="tv-muted text-xs sm:text-sm truncate mt-0.5">' +
                 escapeHtml(specText) +
                 (hours ? " · " + escapeHtml(hours) : "") +
               "</p>" +
@@ -849,14 +869,17 @@
 
   /* ------------ Boot ------------ */
   function init() {
-    // Restore theme & sound preference
+    // Restore theme, text scale (A++ by default) & sound preference (on by default)
     var savedTheme = "dark";
+    var savedScale = "xl";
     try {
       savedTheme = localStorage.getItem(THEME_KEY) || "dark";
+      savedScale = localStorage.getItem(SCALE_KEY) || "xl";
       var savedSound = localStorage.getItem(SOUND_KEY);
       if (savedSound === "off") soundEnabled = false;
     } catch (e) { /* ignore */ }
     applyTheme(savedTheme);
+    applyTextScale(savedScale);
 
     var hostEl = $("tvSiteHost");
     if (hostEl && window.location && window.location.host) {
@@ -897,6 +920,9 @@
       }
     }, { passive: true });
 
+    var scaleBtn = $("tvScaleBtn");
+    if (scaleBtn) scaleBtn.addEventListener("click", cycleTextScale);
+
     var themeBtn = $("tvThemeBtn");
     if (themeBtn) themeBtn.addEventListener("click", toggleTheme);
 
@@ -904,8 +930,10 @@
     if (fsBtn) fsBtn.addEventListener("click", toggleFullscreen);
     document.addEventListener("fullscreenchange", function () {
       updateFullscreenIcon();
+      resetFullscreenCursorTimer();
       renderBoard();
     });
+    document.addEventListener("pointermove", resetFullscreenCursorTimer, { passive: true });
 
     // Auto-paging manual controls & TV remote / keyboard shortcuts
     var prevPageBtn = $("tvPrevPageBtn");

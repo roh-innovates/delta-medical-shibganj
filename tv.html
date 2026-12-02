@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn" data-theme="dark">
+<html lang="bn" data-theme="dark" data-text-scale="xl">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,10 +8,11 @@
   <meta name="theme-color" content="#061322" />
   <link rel="icon" href="assets/logo.jpg" type="image/jpeg" />
 
-  <!-- Fonts: Hind Siliguri (Bangla) + Inter (Numbers & English) -->
+  <!-- Fonts: Hind Siliguri (Bangla) + Inter (Numbers & English) + Noto Sans Bengali 10-digit subset for crisp Bangla numerals -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@500;600;700;800&text=%E0%A7%A6%E0%A7%A7%E0%A7%A8%E0%A7%A9%E0%A7%AA%E0%A7%AB%E0%A7%AC%E0%A7%AD%E0%A7%AE%E0%A7%AF&display=swap" />
 
   <!-- Tailwind CSS via CDN (No build step, Vercel-ready) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,8 +21,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ["Hind Siliguri", "Inter", "system-ui", "-apple-system", "sans-serif"],
-            num: ["Inter", "Hind Siliguri", "system-ui", "sans-serif"]
+            sans: ['"Noto Sans Bengali"', '"Hind Siliguri"', '"Inter"', "system-ui", "-apple-system", "sans-serif"],
+            num: ['"Inter"', '"Noto Sans Bengali"', '"Hind Siliguri"', "system-ui", "sans-serif"]
           },
           colors: {
             brand: { 50: "#eef7fd", 100: "#d6ecfa", 200: "#b0daf5", 400: "#40a2e2", 500: "#1888d2", 600: "#0b77c2", 700: "#0a5f9c", 800: "#0d4f80", 900: "#10426a", 950: "#0b2a46" },
@@ -243,6 +244,31 @@
       background: var(--tv-accent);
     }
 
+    /* Configurable doctor-name scale (Normal / Large / XL via header A+ button) */
+    :root {
+      --tv-name-scale: 1;
+    }
+    html[data-text-scale="lg"] {
+      --tv-name-scale: 1.12;
+    }
+    html[data-text-scale="xl"] {
+      --tv-name-scale: 1.24;
+    }
+
+    .tv-doc-name {
+      font-size: calc(var(--tv-doc-base, 1.75rem) * var(--tv-name-scale));
+      line-height: 1.22;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    body.tv-cursor-hidden,
+    body.tv-cursor-hidden * {
+      cursor: none !important;
+    }
+
     /* Guarantee zero vertical overflow on landscape TV screens when chambers are live */
     @media (min-width: 1024px) and (min-height: 600px) {
       body.tv-live-screen {
@@ -298,14 +324,14 @@
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-500 selection:text-white">
 
   <!-- ============ TOP HOSPITAL HEADER ============ -->
-  <header class="tv-header sticky top-0 z-30 backdrop-blur px-4 sm:px-6 lg:px-8 py-3 sm:py-3.5 shrink-0">
+  <header class="tv-header sticky top-0 z-30 backdrop-blur px-4 sm:px-6 lg:px-8 py-2 sm:py-2.5 shrink-0">
     <div class="mx-auto max-w-[1800px] flex flex-wrap items-center justify-between gap-3">
       <!-- Brand Identity -->
-      <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-        <img src="assets/logo.jpg" alt="ডেলটা মেডিকেল সেন্টার" width="52" height="52"
-             class="w-11 h-11 sm:w-14 sm:h-14 rounded-full ring-2 ring-emerald-400/50 shrink-0 shadow" />
+      <div class="flex items-center gap-3 sm:gap-3.5 min-w-0">
+        <img src="assets/logo.jpg" alt="ডেলটা মেডিকেল সেন্টার" width="48" height="48"
+             class="w-10 h-10 sm:w-12 sm:h-12 rounded-full ring-2 ring-emerald-400/50 shrink-0 shadow" />
         <div class="min-w-0 leading-tight">
-          <h1 class="font-bold text-base sm:text-xl lg:text-2xl xl:text-[1.7rem] tracking-tight truncate">
+          <h1 class="font-bold text-base sm:text-xl lg:text-2xl tracking-tight truncate">
             ডেলটা মেডিকেল সেন্টার এন্ড মা ও শিশু হাসপাতাল
           </h1>
           <p class="tv-muted text-xs sm:text-sm font-medium mt-0.5 truncate">
@@ -315,7 +341,7 @@
       </div>
 
       <!-- Right: Live Pill, Clock & Minimal TV Controls -->
-      <div class="flex items-center gap-2.5 sm:gap-4 ml-auto shrink-0">
+      <div class="flex items-center gap-2.5 sm:gap-3.5 ml-auto shrink-0">
         <!-- Realtime Connection & Live Count Pill -->
         <div class="hidden sm:flex items-center gap-2 rounded-full px-3.5 py-1.5 tv-accent-pill">
           <span id="tvLiveDot" class="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
@@ -333,8 +359,14 @@
 
         <!-- Discreet TV Setup Controls -->
         <div class="flex items-center gap-1.5 pl-1 border-l border-slate-500/25">
+          <button type="button" id="tvScaleBtn" title="ডাক্তারের নামের সাইজ পরিবর্তন করুন (Normal / Large / XL)"
+                  class="tv-ctrl-btn inline-flex items-center justify-center gap-1 rounded-xl px-2.5 h-9 text-xs font-extrabold hover:opacity-90 transition-transform duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap"
+                  aria-label="Change doctor name text size">
+            <span id="tvScaleLabel">A++</span>
+          </button>
+
           <button type="button" id="tvSoundBtn" title="Toggle announcement chime"
-                  class="tv-ctrl-btn inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold hover:opacity-90 transition-transform duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap">
+                  class="tv-ctrl-btn inline-flex items-center gap-1.5 rounded-xl px-2.5 h-9 text-xs font-bold hover:opacity-90 transition-transform duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap">
             <span id="tvSoundIcon" aria-hidden="true">🔊</span>
             <span id="tvSoundLabel" class="hidden md:inline">শব্দ চালু</span>
           </button>
@@ -354,11 +386,6 @@
       </div>
     </div>
   </header>
-
-  <!-- ============ SOUND UNLOCK HINT (Auto-hides after 1 click anywhere) ============ -->
-  <div id="tvAudioHintBar" class="hidden bg-amber-500/15 border-b border-amber-400/35 px-4 py-1.5 text-center text-xs sm:text-sm font-semibold tv-warn-text cursor-pointer">
-    🔔 সিরিয়াল পরিবর্তনের শব্দ (Chime) সক্রিয় করতে স্ক্রিনে একবার ক্লিক করুন
-  </div>
 
   <!-- ============ NOW CALLING SPOTLIGHT BANNER (Pops on +1 Next) ============ -->
   <div id="tvSpotlightWrap" class="hidden px-4 sm:px-6 lg:px-8 pt-3 shrink-0">

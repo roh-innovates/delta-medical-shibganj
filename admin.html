@@ -8,10 +8,11 @@
   <meta name="theme-color" content="#0f766e" />
   <link rel="icon" href="assets/logo.jpg" type="image/jpeg" />
 
-  <!-- Fonts: Hind Siliguri (Bangla) + Plus Jakarta Sans (English) -->
+  <!-- Fonts: Hind Siliguri (Bangla) + Plus Jakarta Sans (English) + Noto Sans Bengali 10-digit subset for crisp Bangla numerals -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&text=%E0%A7%A6%E0%A7%A7%E0%A7%A8%E0%A7%A9%E0%A7%AA%E0%A7%AB%E0%A7%AC%E0%A7%AD%E0%A7%AE%E0%A7%AF&display=swap" />
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,7 +21,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Hind Siliguri"', '"Plus Jakarta Sans"', "system-ui", "-apple-system", "sans-serif"]
+            sans: ['"Noto Sans Bengali"', '"Hind Siliguri"', '"Plus Jakarta Sans"', "system-ui", "-apple-system", "sans-serif"]
           },
           colors: {
             brand: { 50: "#f0fdfa", 100: "#ccfbf1", 200: "#99f6e4", 300: "#5eead4", 400: "#2dd4bf", 500: "#14b8a6", 600: "#0d9488", 700: "#0f766e", 800: "#115e59", 900: "#134e4a", 950: "#042f2e" },
