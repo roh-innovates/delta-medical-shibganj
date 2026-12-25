@@ -4,6 +4,82 @@
 -- Safe to run repeatedly in Supabase Dashboard -> SQL Editor
 -- =====================================================================
 
+-- =====================================================================
+-- 0. Clinic Staff Allowlist & Authorization Helper (Zero-Lockout Safe)
+-- Prevents random signed-up Auth accounts from accessing patient PII,
+-- doctor management, or doctor-photos storage.
+-- =====================================================================
+
+create table if not exists public.staff_users (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  email text,
+  role text not null default 'reception'
+    check (role in ('admin', 'reception')),
+  is_active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+alter table public.staff_users enable row level security;
+
+-- Auto-seed existing Supabase Auth users as Director/Admin ('admin') so current
+-- accounts are NEVER locked out when running this migration.
+-- To add a Reception-only staff account later:
+--   insert into public.staff_users (user_id, email, role, is_active)
+--   values ('<auth-user-uuid>', 'desk@deltamedical.com', 'reception', true)
+--   on conflict (user_id) do update set role = excluded.role, is_active = excluded.is_active;
+insert into public.staff_users (user_id, email, role, is_active)
+select u.id, u.email, 'admin', true
+from auth.users u
+on conflict (user_id) do nothing;
+
+-- Staff can only read their own allowlist entry; no public/anon access
+drop policy if exists "Staff can read own staff_users row" on public.staff_users;
+create policy "Staff can read own staff_users row"
+  on public.staff_users
+  for select
+  to authenticated
+  using (user_id = auth.uid());
+
+-- Helper 1: Any active clinic staff (Reception OR Director/Admin)
+create or replace function public.is_clinic_staff()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.staff_users
+    where user_id = auth.uid()
+      and is_active = true
+      and role in ('admin', 'reception')
+  );
+$$;
+
+revoke all on function public.is_clinic_staff() from public;
+grant execute on function public.is_clinic_staff() to authenticated;
+
+-- Helper 2: Director / Admin only (full CRUD, Delete, Doctor Management, Reports)
+create or replace function public.is_clinic_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.staff_users
+    where user_id = auth.uid()
+      and is_active = true
+      and role = 'admin'
+  );
+$$;
+
+revoke all on function public.is_clinic_admin() from public;
+grant execute on function public.is_clinic_admin() to authenticated;
+
 create table if not exists public.appointments (
   id uuid primary key default gen_random_uuid(),
   serial_no integer,
@@ -24,18 +100,43 @@ alter table public.appointments add column if not exists patient_phone_norm text
 
 alter table public.appointments enable row level security;
 
--- 1. Block direct anon inserts on public.appointments so all public bookings MUST
---    go through the validated, atomically locked, rate-limited create_public_booking RPC
+-- 1. Block direct anon SELECT/INSERT/UPDATE/DELETE on public.appointments so all public
+--    writes MUST go through create_public_booking and lookups through lookup_patient_serials
 drop policy if exists "Public can insert appointments" on public.appointments;
 
--- 2. Allow signed-in reception/admin staff full CRUD access
+-- 2. Split Reception vs Director/Admin permissions on public.appointments:
+--    • Reception & Admin: SELECT, INSERT, UPDATE (book, confirm, complete, cancel)
+--    • Director/Admin ONLY: DELETE (protects historical appointment records)
 drop policy if exists "Authenticated staff full access" on public.appointments;
-create policy "Authenticated staff full access"
+drop policy if exists "Staff can read appointments" on public.appointments;
+drop policy if exists "Staff can insert appointments" on public.appointments;
+drop policy if exists "Staff can update appointments" on public.appointments;
+drop policy if exists "Admin can delete appointments" on public.appointments;
+
+create policy "Staff can read appointments"
   on public.appointments
-  for all
+  for select
   to authenticated
-  using (true)
-  with check (true);
+  using (public.is_clinic_staff());
+
+create policy "Staff can insert appointments"
+  on public.appointments
+  for insert
+  to authenticated
+  with check (public.is_clinic_staff());
+
+create policy "Staff can update appointments"
+  on public.appointments
+  for update
+  to authenticated
+  using (public.is_clinic_staff())
+  with check (public.is_clinic_staff());
+
+create policy "Admin can delete appointments"
+  on public.appointments
+  for delete
+  to authenticated
+  using (public.is_clinic_admin());
 
 -- Shared Bangladeshi phone normalizer (Bangla/ASCII digits, strips +88 / 88 prefix)
 create or replace function public.normalize_bd_phone(p_raw text)
@@ -89,6 +190,18 @@ update public.appointments
 create index if not exists idx_appointments_doc_date_serial
   on public.appointments (lower(trim(doctor_name)), appointment_date, serial_no);
 
+-- DB-level unique serial guard per (doctor, date) when serial_no is assigned
+-- Wrapped safely so existing historical duplicates (if any) won't abort migration
+do $$
+begin
+  create unique index if not exists uniq_appointments_doc_date_serial
+    on public.appointments (lower(trim(doctor_name)), appointment_date, serial_no)
+    where serial_no is not null;
+exception when unique_violation then
+  raise notice 'Skipped uniq_appointments_doc_date_serial because historical duplicate serials exist.';
+end;
+$$;
+
 drop index if exists public.idx_appointments_phone_date;
 create index if not exists idx_appointments_phone_norm_date
   on public.appointments (patient_phone_norm, appointment_date);
@@ -129,31 +242,56 @@ alter table public.doctors add column if not exists photo_url text;
 
 alter table public.doctors enable row level security;
 
--- 1. Allow public website visitors (anon + authenticated) to view doctors
+-- 1. Allow public website visitors (anon + authenticated) to view ACTIVE doctors only
 drop policy if exists "Public can read doctors" on public.doctors;
 create policy "Public can read doctors"
   on public.doctors
   for select
   to anon, authenticated
-  using (true);
+  using (is_active = true);
 
--- 2. Allow signed-in reception/admin staff full CRUD access on doctors
+-- 2. Split Reception vs Director/Admin permissions on public.doctors:
+--    • Reception & Admin: SELECT all doctors & UPDATE (advance live serial queue / duty status)
+--    • Director/Admin ONLY: INSERT & DELETE doctors
 drop policy if exists "Authenticated staff full access on doctors" on public.doctors;
-create policy "Authenticated staff full access on doctors"
+drop policy if exists "Staff can read all doctors" on public.doctors;
+drop policy if exists "Staff can update doctors" on public.doctors;
+drop policy if exists "Admin can insert doctors" on public.doctors;
+drop policy if exists "Admin can delete doctors" on public.doctors;
+
+create policy "Staff can read all doctors"
   on public.doctors
-  for all
+  for select
   to authenticated
-  using (true)
-  with check (true);
+  using (public.is_clinic_staff());
+
+create policy "Staff can update doctors"
+  on public.doctors
+  for update
+  to authenticated
+  using (public.is_clinic_staff())
+  with check (public.is_clinic_staff());
+
+create policy "Admin can insert doctors"
+  on public.doctors
+  for insert
+  to authenticated
+  with check (public.is_clinic_admin());
+
+create policy "Admin can delete doctors"
+  on public.doctors
+  for delete
+  to authenticated
+  using (public.is_clinic_admin());
 
 -- =====================================================================
 -- RPC 1: Public Booking (Atomic Lock + Duplicate Guard + Anti-Spam Rate Limits)
 -- Matches duplicates on (normalized phone + patient_name + doctor + date)
 -- where status <> 'Cancelled' so double-taps return the existing SL-XX while
 -- parents can still book multiple family members using one phone.
--- Rate limits protect against bot/spam floods:
+-- Rate limits protect against bot/spam floods without CAPTCHA:
 --   • Max 5 bookings per phone per 10 minutes
---   • Max 10 active bookings per phone per 24 hours
+--   • Max 5 active (non-Cancelled) bookings per phone per 24 hours (supports a whole family)
 --   • Global burst circuit breaker: max 150 bookings per minute
 -- =====================================================================
 
@@ -244,7 +382,7 @@ begin
     raise exception 'অতিরিক্ত সিরিয়াল অনুরোধ: এই নম্বর থেকে ১০ মিনিটে সর্বোচ্চ ৫টি সিরিয়াল বুক করা যায়। অনুগ্রহ করে কিছুক্ষণ পর চেষ্টা করুন অথবা ০১৭২৪-৩৬৩৮৩৮ নম্বরে কল করুন।';
   end if;
 
-  -- Anti-spam guard 2: max 10 active bookings per phone in 24 hours (indexed)
+  -- Anti-spam guard 2: max 5 active bookings per phone per 24 hours (indexed; supports a whole family)
   select count(*)
     into v_daily_phone_count
   from public.appointments a
@@ -252,8 +390,8 @@ begin
     and a.created_at >= now() - interval '24 hours'
     and a.status <> 'Cancelled';
 
-  if v_daily_phone_count >= 10 then
-    raise exception 'দৈনিক সীমা অতিক্রম: এই নম্বর থেকে ২৪ ঘণ্টায় সর্বোচ্চ ১০টি সিরিয়াল বুক করা যায়। অতিরিক্ত সিরিয়ালের জন্য ০১৭২৪-৩৬৩৮৩৮ নম্বরে কল করুন।';
+  if v_daily_phone_count >= 5 then
+    raise exception 'দৈনিক সীমা অতিক্রম: এই নম্বর থেকে দিনে সর্বোচ্চ ৫টি সক্রিয় সিরিয়াল বুক করা যায়। অতিরিক্ত সিরিয়ালের জন্য ০১৭২৪-৩৬৩৮৩৮ নম্বরে কল করুন।';
   end if;
 
   -- Anti-spam guard 3: global bot-flood circuit breaker (150 bookings / minute)
@@ -333,7 +471,7 @@ declare
   v_next_serial integer;
   v_new_id text;
 begin
-  if auth.role() <> 'authenticated' then
+  if not public.is_clinic_staff() then
     raise exception 'Unauthorized';
   end if;
 
@@ -479,6 +617,81 @@ revoke all on function public.lookup_patient_serials(text, date) from public;
 grant execute on function public.lookup_patient_serials(text, date) to anon, authenticated;
 
 -- =====================================================================
+-- RPC 4: Privacy-Safe Patient Self-Cancellation ("আমার সিরিয়াল চেক")
+-- Matches exact 11-digit BD mobile + doctor_name + date + serial_no.
+-- Only cancels active (Pending/Confirmed) today-or-future appointments
+-- so reception's "N left" counter stays accurate in real time.
+-- =====================================================================
+
+drop function if exists public.cancel_patient_serial(text, text, date, integer);
+
+create or replace function public.cancel_patient_serial(
+  p_patient_phone text,
+  p_doctor_name text,
+  p_appointment_date date,
+  p_serial_no integer
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_phone text;
+  v_doctor text;
+  v_dhaka_today date;
+  v_target_id uuid;
+begin
+  v_phone := public.normalize_bd_phone(p_patient_phone);
+  v_doctor := trim(coalesce(p_doctor_name, ''));
+  v_dhaka_today := (now() at time zone 'Asia/Dhaka')::date;
+
+  if v_phone !~ '^01[3-9][0-9]{8}$' then
+    raise exception 'Invalid mobile number';
+  end if;
+  if v_doctor = '' or p_appointment_date is null or p_serial_no is null or p_serial_no <= 0 then
+    raise exception 'Valid appointment details are required';
+  end if;
+  if p_appointment_date < v_dhaka_today then
+    raise exception 'Past appointments cannot be cancelled';
+  end if;
+
+  select a.id
+    into v_target_id
+  from public.appointments a
+  where a.patient_phone_norm = v_phone
+    and lower(trim(a.doctor_name)) = lower(v_doctor)
+    and a.appointment_date = p_appointment_date
+    and a.serial_no = p_serial_no
+    and a.status in ('Pending', 'Confirmed')
+  order by a.created_at desc
+  limit 1;
+
+  if v_target_id is null then
+    raise exception 'Active serial not found or already completed/cancelled';
+  end if;
+
+  update public.appointments
+     set status = 'Cancelled',
+         notes = case
+           when coalesce(trim(notes), '') = '' then 'Patient self-cancelled online'
+           when position('Patient self-cancelled online' in notes) > 0 then notes
+           else trim(notes) || ' | Patient self-cancelled online'
+         end
+   where id = v_target_id;
+
+  return jsonb_build_object(
+    'cancelled', true,
+    'serial_no', p_serial_no,
+    'status', 'Cancelled'
+  );
+end;
+$$;
+
+revoke all on function public.cancel_patient_serial(text, text, date, integer) from public;
+grant execute on function public.cancel_patient_serial(text, text, date, integer) to anon, authenticated;
+
+-- =====================================================================
 -- Enable Supabase Realtime on doctors & appointments (idempotent)
 -- =====================================================================
 
@@ -528,19 +741,33 @@ create policy "Authenticated staff can upload doctor photos"
   on storage.objects
   for insert
   to authenticated
-  with check (bucket_id = 'doctor-photos');
+  with check (
+    bucket_id = 'doctor-photos'
+    and public.is_clinic_admin()
+    and lower(storage.extension(name)) in ('webp', 'jpg', 'jpeg', 'png')
+  );
 
 drop policy if exists "Authenticated staff can update doctor photos" on storage.objects;
 create policy "Authenticated staff can update doctor photos"
   on storage.objects
   for update
   to authenticated
-  using (bucket_id = 'doctor-photos')
-  with check (bucket_id = 'doctor-photos');
+  using (
+    bucket_id = 'doctor-photos'
+    and public.is_clinic_admin()
+  )
+  with check (
+    bucket_id = 'doctor-photos'
+    and public.is_clinic_admin()
+    and lower(storage.extension(name)) in ('webp', 'jpg', 'jpeg', 'png')
+  );
 
 drop policy if exists "Authenticated staff can delete doctor photos" on storage.objects;
 create policy "Authenticated staff can delete doctor photos"
   on storage.objects
   for delete
   to authenticated
-  using (bucket_id = 'doctor-photos');
+  using (
+    bucket_id = 'doctor-photos'
+    and public.is_clinic_admin()
+  );

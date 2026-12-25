@@ -352,6 +352,18 @@ html[lang="en"] body {
   font-size: 1rem;
   transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
+select.field {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-image: none !important;
+}
+select.field::picker-icon {
+  display: none !important;
+}
+select.field::-ms-expand {
+  display: none;
+}
 .field.pl-11 {
   padding-left: 2.75rem;
 }

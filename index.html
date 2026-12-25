@@ -100,6 +100,8 @@
     <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
+    <symbol id="i-ticket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></symbol>
   </svg>
 
   <a href="#main" class="skip-link" data-i18n="skip">মূল কন্টেন্টে যান</a>
@@ -1118,11 +1120,13 @@
 
       <!-- Action Buttons -->
       <div class="no-print mt-5 pt-4 border-t border-slate-100 grid gap-2.5">
-        <button type="button" id="slipPrintBtn" data-ripple class="btn-shimmer inline-flex items-center justify-center w-full rounded-xl bg-teal-700 hover:bg-teal-800 hover:-translate-y-0.5 text-white font-semibold py-3 text-sm sm:text-base transition-all duration-200 active:scale-[0.97] cursor-pointer">
-          <span>🖨️ প্রিন্ট / সেভ স্লিপ</span>
+        <button type="button" id="slipPrintBtn" data-ripple class="btn-shimmer inline-flex items-center justify-center gap-2 w-full rounded-xl bg-teal-700 hover:bg-teal-800 hover:-translate-y-0.5 text-white font-semibold py-3 text-sm sm:text-base transition-all duration-200 active:scale-[0.97] cursor-pointer">
+          <svg class="icon w-4 h-4 shrink-0"><use href="#i-printer"/></svg>
+          <span>প্রিন্ট / সেভ স্লিপ</span>
         </button>
-        <a id="slipWaBtn" href="https://wa.me/8801724363838" target="_blank" rel="noopener" class="hover-wiggle inline-flex items-center justify-center w-full rounded-xl bg-emerald-50 hover:bg-emerald-100 hover:-translate-y-0.5 text-emerald-800 border border-emerald-200 font-semibold py-3 text-sm sm:text-base transition-all duration-200 active:scale-[0.97]">
-          <span>📲 WhatsApp-এ স্লিপ পাঠান</span>
+        <a id="slipWaBtn" href="https://wa.me/8801724363838" target="_blank" rel="noopener" class="hover-wiggle inline-flex items-center justify-center gap-2 w-full rounded-xl bg-emerald-50 hover:bg-emerald-100 hover:-translate-y-0.5 text-emerald-800 border border-emerald-200 font-semibold py-3 text-sm sm:text-base transition-all duration-200 active:scale-[0.97]">
+          <svg class="icon w-4 h-4 text-emerald-600 shrink-0"><use href="#i-wa"/></svg>
+          <span>WhatsApp-এ স্লিপ পাঠান</span>
         </a>
         <button type="button" id="slipDoneBtn" class="inline-flex items-center justify-center w-full rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-2.5 text-sm transition cursor-pointer" data-i18n="lb.close">বন্ধ করুন</button>
       </div>

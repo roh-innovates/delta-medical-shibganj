@@ -236,6 +236,11 @@
       "lookup.status.Confirmed": "নিশ্চিত",
       "lookup.status.Completed": "সম্পন্ন",
       "lookup.status.Cancelled": "বাতিল",
+      "lookup.cancelBtn": "সিরিয়াল বাতিল",
+      "lookup.cancelling": "বাতিল হচ্ছে…",
+      "lookup.cancelConfirm": "{doctor}-এর {date} তারিখের সিরিয়াল ({serial}) বাতিল করতে চান?",
+      "lookup.cancelSuccess": "আপনার সিরিয়াল ({serial}) সফলভাবে বাতিল করা হয়েছে।",
+      "lookup.cancelError": "সিরিয়াল বাতিল করা যায়নি: {reason}",
 
       "form.or": "হোয়াটসঅ্যাপ নেই? সরাসরি কল করুন",
       "form.callBox": "রিসেপশন হটলাইন",
@@ -502,6 +507,11 @@
       "lookup.status.Confirmed": "Confirmed",
       "lookup.status.Completed": "Completed",
       "lookup.status.Cancelled": "Cancelled",
+      "lookup.cancelBtn": "Cancel Serial",
+      "lookup.cancelling": "Cancelling…",
+      "lookup.cancelConfirm": "Cancel your serial ({serial}) with {doctor} on {date}?",
+      "lookup.cancelSuccess": "Your serial ({serial}) has been cancelled.",
+      "lookup.cancelError": "Could not cancel serial: {reason}",
 
       "form.or": "No WhatsApp? Call us directly",
       "form.callBox": "Reception hotline",

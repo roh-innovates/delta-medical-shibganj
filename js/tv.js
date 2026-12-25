@@ -95,7 +95,7 @@
     var icon = $("tvSoundIcon");
     var label = $("tvSoundLabel");
 
-    if (icon) icon.textContent = soundEnabled ? "🔊" : "🔇";
+    if (icon) icon.innerHTML = '<use href="' + (soundEnabled ? "#i-vol-on" : "#i-vol-off") + '"/>';
     if (label) {
       label.textContent = soundEnabled ? "শব্দ চালু" : "শব্দ বন্ধ";
     }
@@ -166,7 +166,7 @@
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", mode === "light" ? "#f1f5f9" : "#061322");
     var icon = $("tvThemeIcon");
-    if (icon) icon.textContent = mode === "light" ? "🌙" : "☀️";
+    if (icon) icon.innerHTML = '<use href="' + (mode === "light" ? "#i-moon" : "#i-sun") + '"/>';
     try {
       localStorage.setItem(THEME_KEY, mode);
     } catch (e) { /* ignore */ }
@@ -231,7 +231,7 @@
 
   function updateFullscreenIcon() {
     var icon = $("tvFsIcon");
-    if (icon) icon.textContent = document.fullscreenElement ? "🗗" : "⛶";
+    if (icon) icon.innerHTML = '<use href="' + (document.fullscreenElement ? "#i-min" : "#i-max") + '"/>';
   }
 
   function requestWakeLock() {
@@ -367,7 +367,7 @@
         "পৃষ্ঠা " + toBanglaDigits(currentPage + 1) + " / " + toBanglaDigits(totalPages);
     }
     if (pauseBtn) {
-      pauseBtn.textContent = isPagingPaused ? "▶" : "⏸";
+      pauseBtn.innerHTML = '<svg class="w-3.5 h-3.5" aria-hidden="true"><use href="' + (isPagingPaused ? "#i-play" : "#i-pause") + '"/></svg>';
       pauseBtn.setAttribute("aria-label", isPagingPaused ? "Resume auto-paging" : "Pause auto-paging");
       pauseBtn.title = isPagingPaused ? "Resume auto-paging (Space)" : "Pause auto-paging (Space)";
     }

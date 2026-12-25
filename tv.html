@@ -323,6 +323,19 @@
 
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-500 selection:text-white">
 
+  <!-- ============ TV SVG ICON SPRITE ============ -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
+    <symbol id="i-vol-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+    <symbol id="i-vol-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-max" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-min" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></symbol>
+  </svg>
+
   <!-- ============ TOP HOSPITAL HEADER ============ -->
   <header class="tv-header sticky top-0 z-30 backdrop-blur px-4 sm:px-6 lg:px-8 py-2 sm:py-2.5 shrink-0">
     <div class="mx-auto max-w-[1800px] flex flex-wrap items-center justify-between gap-3">
@@ -367,20 +380,20 @@
 
           <button type="button" id="tvSoundBtn" title="Toggle announcement chime"
                   class="tv-ctrl-btn inline-flex items-center gap-1.5 rounded-xl px-2.5 h-9 text-xs font-bold hover:opacity-90 transition-transform duration-150 active:scale-[0.98] cursor-pointer whitespace-nowrap">
-            <span id="tvSoundIcon" aria-hidden="true">🔊</span>
+            <svg id="tvSoundIcon" class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#i-vol-on"/></svg>
             <span id="tvSoundLabel" class="hidden md:inline">শব্দ চালু</span>
           </button>
 
           <button type="button" id="tvThemeBtn" title="Switch Dark / Light theme"
                   class="tv-ctrl-btn inline-flex items-center justify-center rounded-xl w-9 h-9 text-sm font-bold hover:opacity-90 transition-transform duration-150 active:scale-[0.98] cursor-pointer"
                   aria-label="Toggle dark or light mode">
-            <span id="tvThemeIcon" aria-hidden="true">☀️</span>
+            <svg id="tvThemeIcon" class="w-4 h-4" aria-hidden="true"><use href="#i-sun"/></svg>
           </button>
 
           <button type="button" id="tvFullscreenBtn" title="Toggle Fullscreen (F11)"
                   class="tv-ctrl-btn inline-flex items-center justify-center rounded-xl w-9 h-9 text-sm font-bold hover:opacity-90 transition-transform duration-150 active:scale-[0.98] cursor-pointer"
                   aria-label="Toggle fullscreen">
-            <span id="tvFsIcon" aria-hidden="true">⛶</span>
+            <svg id="tvFsIcon" class="w-4 h-4" aria-hidden="true"><use href="#i-max"/></svg>
           </button>
         </div>
       </div>
@@ -391,7 +404,7 @@
   <div id="tvSpotlightWrap" class="hidden px-4 sm:px-6 lg:px-8 pt-3 shrink-0">
     <div class="mx-auto max-w-[1800px] tv-spotlight rounded-2xl sm:rounded-3xl px-4 sm:px-7 py-3 sm:py-3.5 text-white shadow-2xl border border-emerald-300/40 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-        <span class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white/15 border border-white/25 grid place-items-center text-xl sm:text-2xl shrink-0" aria-hidden="true">🔔</span>
+        <span class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white/15 border border-white/25 grid place-items-center shrink-0" aria-hidden="true"><svg class="w-5 h-5 sm:w-6 sm:h-6"><use href="#i-bell"/></svg></span>
         <div class="min-w-0">
           <p class="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-emerald-200">এখন ডাকছেন · NOW CALLING</p>
           <p id="tvSpotlightDoctor" class="text-lg sm:text-2xl lg:text-3xl font-extrabold leading-tight truncate mt-0.5">—</p>
@@ -443,7 +456,7 @@
             <div id="tvPageDots" class="hidden sm:inline-flex items-center gap-1.5 px-1" aria-label="Page indicators"></div>
             <button type="button" id="tvPausePageBtn" title="Pause / Resume auto-paging (Space)" aria-label="Pause auto-paging"
                     class="tv-ctrl-btn inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold hover:opacity-90 transition cursor-pointer">
-              ⏸
+              <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#i-pause"/></svg>
             </button>
             <button type="button" id="tvNextPageBtn" title="Next page (→)" aria-label="Next page"
                     class="tv-ctrl-btn inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-sm font-bold hover:opacity-90 transition cursor-pointer">

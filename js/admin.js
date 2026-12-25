@@ -38,6 +38,7 @@
   var todayQueueAppointments = [];
   var doctorsList = [];
   var activeTab = "appointments";
+  var currentStaffRole = "admin"; // "admin" (Director/Admin) | "reception" (Reception Desk)
   var dataWindow = {
     mode: "recent", // "recent" (Last 7d + Today + Upcoming) | "archive" (server-side date/search query)
     from: "",
@@ -83,6 +84,61 @@
   var pendingDoctorPhotoPreviewUrl = "";
   var removeDoctorPhotoFlag = false;
   var isCompressingDoctorPhoto = false;
+
+  function isAdminRole() {
+    return currentStaffRole === "admin";
+  }
+
+  function applyRolePermissionsUI() {
+    var admin = isAdminRole();
+    var roleBadge = $("sessionRoleBadge");
+    if (roleBadge) {
+      roleBadge.textContent = admin ? "Director / Admin" : "Reception";
+      roleBadge.className = admin
+        ? "hidden xl:inline-flex items-center rounded-full bg-teal-50 border border-teal-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 shrink-0"
+        : "hidden xl:inline-flex items-center rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 shrink-0";
+    }
+
+    var repBtn = $("tabReportsBtn");
+    if (repBtn) repBtn.classList.toggle("hidden", !admin);
+
+    var addDocBtn = $("addDoctorBtn");
+    if (addDocBtn) addDocBtn.classList.toggle("hidden", !admin);
+
+    if (!admin && activeTab === "reports") {
+      switchTab("appointments");
+    }
+
+    renderTable();
+    renderDoctorsTable();
+  }
+
+  function loadCurrentStaffRole(userId) {
+    if (!window.supabaseClient || !userId) {
+      currentStaffRole = "reception";
+      applyRolePermissionsUI();
+      return;
+    }
+    window.supabaseClient
+      .from("staff_users")
+      .select("role, is_active")
+      .eq("user_id", userId)
+      .maybeSingle()
+      .then(function (res) {
+        if (res && !res.error && res.data) {
+          currentStaffRole = res.data.is_active && res.data.role === "admin" ? "admin" : "reception";
+        } else if (res && res.error && /relation .*staff_users.* does not exist/i.test(res.error.message || "")) {
+          // Graceful backward compatibility before SQL migration is run
+          currentStaffRole = "admin";
+        } else {
+          currentStaffRole = "reception";
+        }
+        applyRolePermissionsUI();
+      })
+      .catch(function () {
+        applyRolePermissionsUI();
+      });
+  }
 
   function $(id) {
     return document.getElementById(id);
@@ -327,13 +383,13 @@
     if (!btn) return;
     if (soundAlertEnabled) {
       btn.className =
-        "inline-flex items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold text-xs px-2.5 py-2 sm:py-2.5 transition whitespace-nowrap cursor-pointer";
-      if (icon) icon.textContent = "🔔";
+        "inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 font-semibold text-xs px-2.5 py-2 sm:py-2.5 transition whitespace-nowrap cursor-pointer";
+      if (icon) icon.innerHTML = '<use href="#i-bell"/>';
       if (label) label.textContent = "Alert On";
     } else {
       btn.className =
-        "inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 font-semibold text-xs px-2.5 py-2 sm:py-2.5 transition whitespace-nowrap cursor-pointer";
-      if (icon) icon.textContent = "🔕";
+        "inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 font-semibold text-xs px-2.5 py-2 sm:py-2.5 transition whitespace-nowrap cursor-pointer";
+      if (icon) icon.innerHTML = '<use href="#i-bell-off"/>';
       if (label) label.textContent = "Muted";
     }
   }
@@ -398,7 +454,7 @@
     }
 
     showToast(
-      "🔔 নতুন সিরিয়াল: " + (slCode ? slCode + " — " : "") + pName + (docName ? " (" + docName + ")" : ""),
+      "নতুন সিরিয়াল: " + (slCode ? slCode + " — " : "") + pName + (docName ? " (" + docName + ")" : ""),
       "incoming",
       5500
     );
@@ -773,10 +829,12 @@
                         'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-teal-50 hover:border-teal-200 text-slate-600 hover:text-teal-700 transition cursor-pointer">' +
                   '<svg class="w-4 h-4"><use href="#i-edit"/></svg>' +
                 "</button>" +
-                '<button type="button" data-delete-id="' + escapeHtml(row.id) + '" title="Delete serial" ' +
-                        'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-600 hover:text-rose-600 transition cursor-pointer">' +
-                  '<svg class="w-4 h-4"><use href="#i-trash"/></svg>' +
-                "</button>" +
+                (isAdminRole()
+                  ? '<button type="button" data-delete-id="' + escapeHtml(row.id) + '" title="Delete serial" ' +
+                            'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-600 hover:text-rose-600 transition cursor-pointer">' +
+                      '<svg class="w-4 h-4"><use href="#i-trash"/></svg>' +
+                    "</button>"
+                  : "") +
               "</div>" +
             "</td>" +
           "</tr>"
@@ -841,10 +899,12 @@
                         'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-teal-50 hover:border-teal-200 text-slate-600 hover:text-teal-700 transition cursor-pointer">' +
                   '<svg class="w-4 h-4"><use href="#i-edit"/></svg>' +
                 "</button>" +
-                '<button type="button" data-delete-id="' + escapeHtml(row.id) + '" title="Delete serial" aria-label="Delete serial for ' + escapeHtml(row.patient_name) + '" ' +
-                        'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-600 hover:text-rose-600 transition cursor-pointer">' +
-                  '<svg class="w-4 h-4"><use href="#i-trash"/></svg>' +
-                "</button>" +
+                (isAdminRole()
+                  ? '<button type="button" data-delete-id="' + escapeHtml(row.id) + '" title="Delete serial" aria-label="Delete serial for ' + escapeHtml(row.patient_name) + '" ' +
+                            'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-600 hover:text-rose-600 transition cursor-pointer">' +
+                      '<svg class="w-4 h-4"><use href="#i-trash"/></svg>' +
+                    "</button>"
+                  : "") +
               "</div>" +
             "</div>" +
 
@@ -1020,13 +1080,19 @@
           bits.push("All Dates");
         }
         if (dataWindow.query) bits.push('"' + dataWindow.query + '"');
-        badge.textContent = "📦 Archive: " + bits.join(" · ");
+        badge.innerHTML =
+          '<svg class="w-3.5 h-3.5 shrink-0"><use href="#i-archive"/></svg><span>Archive: ' +
+          escapeHtml(bits.join(" · ")) +
+          "</span>";
         badge.className =
-          "inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums max-w-full truncate";
+          "inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums max-w-full truncate";
       } else {
-        badge.textContent = "📅 Last " + RECENT_WINDOW_DAYS + " Days + Upcoming";
+        badge.innerHTML =
+          '<svg class="w-3.5 h-3.5 shrink-0"><use href="#i-cal"/></svg><span>Last ' +
+          RECENT_WINDOW_DAYS +
+          " Days + Upcoming</span>";
         badge.className =
-          "inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums whitespace-nowrap";
+          "inline-flex items-center gap-1.5 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums whitespace-nowrap";
       }
     }
 
@@ -1151,7 +1217,7 @@
         if (icon) icon.classList.remove("animate-spin");
         if (searchBtn) {
           searchBtn.disabled = false;
-          searchBtn.innerHTML = "<span>🔍 Search History</span>";
+          searchBtn.innerHTML = '<svg class="w-3.5 h-3.5 shrink-0"><use href="#i-search"/></svg><span>Search History</span>';
         }
       });
   }
@@ -1472,7 +1538,7 @@
   /* ------------ Tab Switcher (Appointments vs Manage Doctors vs Reports) ------------ */
   function switchTab(tabName) {
     if (tabName === "doctors") activeTab = "doctors";
-    else if (tabName === "reports") activeTab = "reports";
+    else if (tabName === "reports" && isAdminRole()) activeTab = "reports";
     else activeTab = "appointments";
 
     var isAppt = activeTab === "appointments";
@@ -1609,7 +1675,7 @@
         ? '<img src="' + escapeHtml(photoInfo.url) + '" loading="lazy" decoding="async" alt="" ' +
             'class="w-10 h-10 rounded-xl object-cover ring-2 ' +
             (photoInfo.isUploaded ? "ring-teal-200" : "ring-slate-200") + ' shrink-0 bg-teal-50" />'
-        : '<div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-100 text-teal-700 grid place-items-center text-base shrink-0" aria-hidden="true">🩺</div>';
+        : '<div class="w-10 h-10 rounded-xl bg-teal-50 border border-teal-100 text-teal-700 grid place-items-center shrink-0" aria-hidden="true"><svg class="w-5 h-5"><use href="#i-steth"/></svg></div>';
 
       return (
         '<tr class="hover:bg-slate-50/70 transition align-top">' +
@@ -1700,10 +1766,12 @@
                       'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-teal-50 hover:border-teal-200 text-slate-600 hover:text-teal-700 transition cursor-pointer">' +
                 '<svg class="w-4 h-4"><use href="#i-edit"/></svg>' +
               "</button>" +
-              '<button type="button" data-delete-doctor="' + escapeHtml(doc.id) + '" title="Delete doctor" ' +
-                      'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-600 hover:text-rose-600 transition cursor-pointer">' +
-                '<svg class="w-4 h-4"><use href="#i-trash"/></svg>' +
-              "</button>" +
+              (isAdminRole()
+                ? '<button type="button" data-delete-doctor="' + escapeHtml(doc.id) + '" title="Delete doctor" ' +
+                          'class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 text-slate-600 hover:text-rose-600 transition cursor-pointer">' +
+                    '<svg class="w-4 h-4"><use href="#i-trash"/></svg>' +
+                  "</button>"
+                : "") +
             "</div>" +
           "</td>" +
         "</tr>"
@@ -2360,7 +2428,10 @@
       removeBtn.classList.toggle("hidden", !canRemove);
     }
     if (pickLabel) {
-      pickLabel.innerHTML = "<span>" + escapeHtml(pickText || "📷 Upload Photo") + "</span>";
+      pickLabel.innerHTML =
+        '<svg class="w-3.5 h-3.5 shrink-0"><use href="#i-camera"/></svg><span>' +
+        escapeHtml(pickText || "Upload Photo") +
+        "</span>";
     }
   }
 
@@ -2369,10 +2440,10 @@
       var kb = Math.max(1, Math.round(pendingDoctorPhotoBlob.size / 1024));
       setDoctorPhotoPreviewUI(
         pendingDoctorPhotoPreviewUrl,
-        "✓ Ready: " + kb + " KB " + pendingDoctorPhotoExt.toUpperCase() + " (compressed)",
+        "Ready: " + kb + " KB " + pendingDoctorPhotoExt.toUpperCase() + " (compressed)",
         "ok",
         true,
-        "📷 Change Photo"
+        "Change Photo"
       );
       return;
     }
@@ -2384,7 +2455,7 @@
         "Saved in Supabase Storage",
         "ok",
         true,
-        "📷 Replace Photo"
+        "Replace Photo"
       );
       return;
     }
@@ -2398,7 +2469,7 @@
           : "Uploaded photo will be removed on Save",
         "warn",
         false,
-        "📷 Upload Photo"
+        "Upload Photo"
       );
       return;
     }
@@ -2409,7 +2480,7 @@
         "Using built-in clinic photo · upload to replace",
         "muted",
         false,
-        "📷 Replace Photo"
+        "Replace Photo"
       );
       return;
     }
@@ -2419,7 +2490,7 @@
       "Optional · Auto-compressed to WebP for fast mobile loading",
       "muted",
       false,
-      "📷 Upload Photo"
+      "Upload Photo"
     );
   }
 
@@ -2454,10 +2525,10 @@
         var kb = Math.max(1, Math.round(result.blob.size / 1024));
         setDoctorPhotoPreviewUI(
           pendingDoctorPhotoPreviewUrl,
-          "✓ Ready: " + kb + " KB " + result.ext.toUpperCase() + " (" + result.width + "×" + result.height + ")",
+          "Ready: " + kb + " KB " + result.ext.toUpperCase() + " (" + result.width + "×" + result.height + ")",
           "ok",
           true,
-          "📷 Change Photo"
+          "Change Photo"
         );
       })
       .catch(function (err) {
@@ -2794,6 +2865,10 @@
 
   /* ------------ Unified Delete Confirmation Logic (Serials & Doctors) ------------ */
   function openDeleteModal(idStr) {
+    if (!isAdminRole()) {
+      showToast("Only Director / Admin can delete serial records.", true);
+      return;
+    }
     var row = findRowById(idStr);
     if (!row) return;
     pendingDeleteTarget = { type: "appointment", row: row };
@@ -2809,6 +2884,10 @@
   }
 
   function openDeleteDoctorModal(idStr) {
+    if (!isAdminRole()) {
+      showToast("Only Director / Admin can delete doctors.", true);
+      return;
+    }
     var doc = findDoctorById(idStr);
     if (!doc) return;
     pendingDeleteTarget = { type: "doctor", row: doc };
@@ -2830,6 +2909,11 @@
   }
 
   function confirmDelete() {
+    if (!isAdminRole()) {
+      closeDeleteModal();
+      showToast("Only Director / Admin can delete records.", true);
+      return;
+    }
     if (!pendingDeleteTarget) return;
     var target = pendingDeleteTarget;
     var tableName = target.type === "doctor" ? "doctors" : "appointments";
@@ -3500,7 +3584,10 @@
     var peakBadge = $("repPeakBadge");
     if (peakBadge) {
       if (metrics.peakWeekday) {
-        peakBadge.textContent = "🔥 Peak: " + metrics.peakWeekday.shortLabel;
+        peakBadge.innerHTML =
+          '<svg class="w-3.5 h-3.5 inline-block mr-1 -mt-0.5"><use href="#i-trending"/></svg><span>Peak: ' +
+          escapeHtml(metrics.peakWeekday.shortLabel) +
+          "</span>";
         peakBadge.classList.remove("hidden");
       } else {
         peakBadge.classList.add("hidden");
@@ -3979,10 +4066,12 @@
       loginView.classList.add("hidden");
       dashView.classList.remove("hidden");
       $("sessionUserEmail").textContent = session.user.email || "Signed in";
+      loadCurrentStaffRole(session.user.id);
       loadAppointments(false);
       loadDoctors(true);
       startRealtimeSync();
     } else {
+      currentStaffRole = "admin";
       stopRealtimeSync();
       clearNewBookingAlerts();
       appointments = [];
@@ -4112,9 +4201,9 @@
         updateSoundAlertUI();
         if (soundAlertEnabled) {
           unlockAlertAudio(true);
-          showToast("🔔 New-booking sound alert enabled");
+          showToast("New-booking sound alert enabled");
         } else {
-          showToast("🔕 New-booking sound alert muted");
+          showToast("New-booking sound alert muted");
         }
       });
     }

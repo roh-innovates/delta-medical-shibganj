@@ -421,14 +421,76 @@
     }) || null;
   }
 
+  function buildSupabaseScheduleSlots(rawDays, rawHours) {
+    var dayParts = String(rawDays || "")
+      .split(/\s*\/\s*|\r?\n/)
+      .map(function (s) { return s.trim(); })
+      .filter(Boolean);
+    var hourParts = String(rawHours || "")
+      .split(/\s*\/\s*|\r?\n/)
+      .map(function (s) { return s.trim(); })
+      .filter(Boolean);
+
+    if (!hourParts.length) {
+      var onlyDays = parseVisitingDays(rawDays);
+      return [{
+        daily: onlyDays.daily,
+        days: onlyDays.days,
+        rawDayLabel: onlyDays.rawLabel,
+        bn: "",
+        en: ""
+      }];
+    }
+
+    // Multiple day segments paired 1-to-1 with multiple hour segments (e.g. "রবি, মঙ্গল / শুক্র")
+    if (dayParts.length > 1) {
+      var len = Math.max(dayParts.length, hourParts.length);
+      var paired = [];
+      for (var i = 0; i < len; i++) {
+        var dStr = dayParts[i] || "";
+        var hStr = hourParts[i] || hourParts[hourParts.length - 1] || "";
+        var pd = parseVisitingDays(dStr);
+        paired.push({
+          daily: pd.daily,
+          days: pd.days,
+          rawDayLabel: pd.rawLabel,
+          bn: hStr,
+          en: hStr
+        });
+      }
+      return paired;
+    }
+
+    // Single day string with one or more "/" separated time slots
+    var baseDays = parseVisitingDays(rawDays);
+    return hourParts.map(function (slotTime, idx) {
+      if (idx === 0) {
+        return {
+          daily: baseDays.daily,
+          days: baseDays.days,
+          rawDayLabel: baseDays.rawLabel,
+          bn: slotTime,
+          en: slotTime
+        };
+      }
+      var inlineDays = parseVisitingDays(slotTime);
+      return {
+        daily: inlineDays.daily,
+        days: inlineDays.days,
+        rawDayLabel: "",
+        bn: slotTime,
+        en: slotTime
+      };
+    });
+  }
+
   function mapSupabaseDoctors(rows) {
     var nextSpecs = {};
     var mapped = rows.map(function (row) {
       var specBn = String(row.specialty_bn || "").trim();
       var specEn = String(row.specialty_en || "").trim();
       var specKeys = resolveSpecialtyKeys(specBn, specEn, nextSpecs);
-      var parsedDays = parseVisitingDays(row.visiting_days);
-      var hoursText = String(row.visiting_hours || "").trim();
+      var scheduleSlots = buildSupabaseScheduleSlots(row.visiting_days, row.visiting_hours);
       var uploadedPhoto = String(row.photo_url || "").trim();
       var posterMatch = findHardcodedPosterMatch(row.name_bn, row.name_en);
 
@@ -452,15 +514,7 @@
         },
         designation: { bn: "", en: "" },
         specialties: specKeys,
-        schedule: [
-          {
-            daily: parsedDays.daily,
-            days: parsedDays.days,
-            rawDayLabel: parsedDays.rawLabel,
-            bn: hoursText,
-            en: hoursText
-          }
-        ],
+        schedule: scheduleSlots,
         room_no: String(row.room_no || "").trim(),
         current_serial: row.current_serial != null ? Number(row.current_serial) : 0,
         queue_updated_date: row.queue_updated_date ? String(row.queue_updated_date).slice(0, 10) : "",
@@ -1647,13 +1701,14 @@
             '<div class="mt-3.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">' +
               (booking.serial_code
                 ? '<button type="button" data-ripple data-open-slip class="btn btn-brand btn-shimmer justify-center text-sm py-2.5 transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.97]">' +
-                    "<span>🎟️ " + escapeHtml(I18N.t("form.viewSlip")) + "</span>" +
+                    '<svg class="icon w-4 h-4 shrink-0"><use href="#i-ticket"/></svg>' +
+                    "<span>" + escapeHtml(I18N.t("form.viewSlip")) + "</span>" +
                   "</button>"
                 : "") +
               (booking.status !== "Confirmed" && booking.status !== "Completed"
                 ? '<a href="' + escapeHtml(buildSerialSlipWhatsAppUrl(booking)) + '" target="_blank" rel="noopener" class="btn btn-wa justify-center text-sm py-2.5 flex-1">' +
-                    '<svg class="icon w-4 h-4"><use href="#i-wa"/></svg>' +
-                    "<span>📲 WhatsApp-এ স্লিপ পাঠান</span>" +
+                    '<svg class="icon w-4 h-4 shrink-0"><use href="#i-wa"/></svg>' +
+                    "<span>WhatsApp-এ স্লিপ পাঠান</span>" +
                   "</a>"
                 : "") +
               '<button type="button" data-reset-serial class="btn btn-outline justify-center text-xs sm:text-sm py-2.5">' +
@@ -2053,6 +2108,18 @@
         }
       }
 
+      var canSelfCancel =
+        (statusKey === "Pending" || statusKey === "Confirmed") &&
+        apptDate &&
+        apptDate >= today &&
+        Number(row.serial_no) > 0;
+
+      var cancelNoticeHtml = row._selfCancelled
+        ? '<div class="mt-3 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700">' +
+            escapeHtml(I18N.t("lookup.cancelSuccess", { serial: slCode || "SL-01" })) +
+          "</div>"
+        : "";
+
       return (
         '<article style="animation-delay:' + (Math.min(idx, 5) * 65) + 'ms" class="status-pop-in rounded-2xl border border-slate-200 hover:-translate-y-0.5 hover:shadow-md bg-white p-4 shadow-sm transition-transform duration-200">' +
           '<div class="flex items-start justify-between gap-2.5">' +
@@ -2082,17 +2149,82 @@
           "</div>" +
 
           queueBannerHtml +
+          cancelNoticeHtml +
 
           (statusKey !== "Cancelled"
-            ? '<div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-end">' +
+            ? '<div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">' +
+                (canSelfCancel
+                  ? '<button type="button" data-lookup-cancel-idx="' + idx + '" class="inline-flex items-center gap-1 rounded-xl bg-white hover:bg-rose-50 border border-rose-200 text-rose-700 font-semibold text-xs px-3 py-2 transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">' +
+                      "<span>" + escapeHtml(I18N.t("lookup.cancelBtn")) + "</span>" +
+                    "</button>"
+                  : "<span></span>") +
                 '<button type="button" data-ripple data-lookup-slip-idx="' + idx + '" class="btn-shimmer inline-flex items-center gap-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-800 font-bold text-xs px-3 py-2 transition-all duration-150 hover:-translate-y-0.5 active:scale-[0.97] cursor-pointer">' +
-                  "<span>🎟️ " + escapeHtml(I18N.t("lookup.viewSlip")) + "</span>" +
+                  '<svg class="icon w-3.5 h-3.5 shrink-0"><use href="#i-ticket"/></svg>' +
+                  "<span>" + escapeHtml(I18N.t("lookup.viewSlip")) + "</span>" +
                 "</button>" +
               "</div>"
             : "") +
         "</article>"
       );
     }).join("");
+  }
+
+  function handleCancelPatientSerial(rowIdx, triggerBtn) {
+    if (!window.supabaseClient || !lastLookupState || !Array.isArray(lastLookupState.rows)) return;
+    var row = lastLookupState.rows[rowIdx];
+    if (!row) return;
+
+    var lang = I18N.lang;
+    var slCode = formatSerialCode(row.serial_no) || "SL-01";
+    var displayDoctor = lang === "bn"
+      ? (row.doctor_name_bn || row.doctor_name || "")
+      : (row.doctor_name || row.doctor_name_bn || "");
+    var apptDate = String(row.appointment_date || "").slice(0, 10);
+    var dateDisplay = apptDate ? formatBookingDateDisplay(apptDate) : "";
+
+    var confirmed = window.confirm(
+      I18N.t("lookup.cancelConfirm", {
+        doctor: displayDoctor,
+        serial: slCode,
+        date: dateDisplay
+      })
+    );
+    if (!confirmed) return;
+
+    if (triggerBtn) {
+      triggerBtn.disabled = true;
+      triggerBtn.textContent = I18N.t("lookup.cancelling");
+    }
+
+    var phoneToUse = normalizeBdPhone(row.patient_phone || lastLookupState.phone || "");
+
+    window.supabaseClient
+      .rpc("cancel_patient_serial", {
+        p_patient_phone: phoneToUse,
+        p_doctor_name: row.doctor_name || row.doctor_name_bn || "",
+        p_appointment_date: apptDate,
+        p_serial_no: Number(row.serial_no)
+      })
+      .then(function (res) {
+        if (res && res.error) {
+          window.alert(I18N.t("lookup.cancelError", { reason: res.error.message || "Error" }));
+          if (triggerBtn) {
+            triggerBtn.disabled = false;
+            triggerBtn.textContent = I18N.t("lookup.cancelBtn");
+          }
+          return;
+        }
+        row.status = "Cancelled";
+        row._selfCancelled = true;
+        renderLookupResults();
+      })
+      .catch(function (err) {
+        window.alert(I18N.t("lookup.cancelError", { reason: (err && err.message) || "Network error" }));
+        if (triggerBtn) {
+          triggerBtn.disabled = false;
+          triggerBtn.textContent = I18N.t("lookup.cancelBtn");
+        }
+      });
   }
 
   function handleSerialLookup(e) {
@@ -2603,6 +2735,15 @@
         renderFormStatus();
         var nameInput = $("fName");
         if (nameInput) nameInput.focus();
+        return;
+      }
+
+      var lookupCancelBtn = e.target.closest("[data-lookup-cancel-idx]");
+      if (lookupCancelBtn && !lookupCancelBtn.disabled) {
+        var cancelIdx = parseInt(lookupCancelBtn.getAttribute("data-lookup-cancel-idx"), 10);
+        if (!isNaN(cancelIdx)) {
+          handleCancelPatientSerial(cancelIdx, lookupCancelBtn);
+        }
         return;
       }
 
